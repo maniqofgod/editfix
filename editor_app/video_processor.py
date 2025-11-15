@@ -81,28 +81,31 @@ def detect_gpu_acceleration():
                 logging.info("[GPU-DETECT] Intel QSV hwaccel available")
 
         # Additional NVENC detection by checking for NVENC encoders directly
-        try:
-            # Try multiple approaches to detect NVENC
-            # First try encoder list method (more reliable)
-            encoder_cmd = [FFMPEG_PATH, '-encoders', '-hide_banner']
-            encoder_result = subprocess.run(encoder_cmd, capture_output=True, text=True, timeout=5)
-            if encoder_result.returncode == 0 and 'h264_nvenc' in encoder_result.stdout:
-                gpu_info['nvenc_available'] = True
-                logging.info("[GPU-DETECT] NVENC encoder detected via encoder list")
-            else:
-                # Try direct test with simpler command
-                try:
-                    nvenc_test_cmd = [FFMPEG_PATH, '-f', 'lavfi', '-i', 'nullsrc', '-c:v', 'h264_nvenc', '-frames:v', '1', '-f', 'null', 'NUL', '-hide_banner', '-loglevel', 'error']
-                    nvenc_result = subprocess.run(nvenc_test_cmd, capture_output=True, text=True, timeout=10)
-                    if nvenc_result.returncode == 0:
-                        gpu_info['nvenc_available'] = True
-                        logging.info("[GPU-DETECT] NVENC encoder detected and working via direct test")
-                    else:
-                        logging.debug(f"[GPU-DETECT] NVENC direct test failed: {nvenc_result.stderr}")
-                except Exception as e:
-                    logging.debug(f"[GPU-DETECT] NVENC direct test exception: {e}")
-        except Exception as e:
-            logging.debug(f"[GPU-DETECT] NVENC test failed: {e}")
+        if cuda_available:  # Only check NVENC if CUDA is available
+            try:
+                # Try multiple approaches to detect NVENC
+                # First try encoder list method (more reliable)
+                encoder_cmd = [FFMPEG_PATH, '-encoders', '-hide_banner']
+                encoder_result = subprocess.run(encoder_cmd, capture_output=True, text=True, timeout=5)
+                if encoder_result.returncode == 0 and 'h264_nvenc' in encoder_result.stdout:
+                    gpu_info['nvenc_available'] = True
+                    logging.info("[GPU-DETECT] NVENC encoder detected via encoder list")
+                else:
+                    # Try direct test with simpler command
+                    try:
+                        nvenc_test_cmd = [FFMPEG_PATH, '-f', 'lavfi', '-i', 'nullsrc', '-c:v', 'h264_nvenc', '-frames:v', '1', '-f', 'null', 'NUL', '-hide_banner', '-loglevel', 'error']
+                        nvenc_result = subprocess.run(nvenc_test_cmd, capture_output=True, text=True, timeout=10)
+                        if nvenc_result.returncode == 0:
+                            gpu_info['nvenc_available'] = True
+                            logging.info("[GPU-DETECT] NVENC encoder detected and working via direct test")
+                        else:
+                            logging.debug(f"[GPU-DETECT] NVENC direct test failed: {nvenc_result.stderr}")
+                    except Exception as e:
+                        logging.debug(f"[GPU-DETECT] NVENC direct test exception: {e}")
+            except Exception as e:
+                logging.debug(f"[GPU-DETECT] NVENC test failed: {e}")
+        else:
+            logging.info("[GPU-DETECT] Skipping NVENC detection as CUDA not available")
 
         # Force NVENC to be available if CUDA is detected (fallback)
         if gpu_info['cuda_available'] and not gpu_info['nvenc_available']:
@@ -137,24 +140,26 @@ def get_optimal_gpu_encoder(codec='h264', gpu_info=None):
     if gpu_info is None:
         gpu_info = detect_gpu_acceleration()
 
-    # Prioritize NVIDIA GPU (NVENC) over Intel GPU (QSV) for better performance
+    # Only return GPU encoders if CUDA is actually available and there's GPU memory
+    has_actual_gpu = gpu_info.get('cuda_available', False) and gpu_info.get('gpu_memory', 0) > 0
+
     if codec == 'h264':
-        # NVIDIA GPU has higher priority than Intel GPU
-        if gpu_info['nvenc_available']:
+        # NVIDIA GPU has higher priority than Intel GPU, but only if actual GPU device exists
+        if has_actual_gpu and gpu_info.get('nvenc_available', False):
             return 'h264_nvenc'
-        elif gpu_info['qsv_available']:
+        elif has_actual_gpu and gpu_info.get('qsv_available', False):
             return 'h264_qsv'
-        elif gpu_info['vaapi_available']:
+        elif has_actual_gpu and gpu_info.get('vaapi_available', False):
             return 'h264_vaapi'
         else:
             # If no GPU acceleration available, use software encoder
             return 'libx264'
     elif codec == 'h265':
-        if gpu_info['nvenc_available']:
+        if has_actual_gpu and gpu_info.get('nvenc_available', False):
             return 'hevc_nvenc'
-        elif gpu_info['qsv_available']:
+        elif has_actual_gpu and gpu_info.get('qsv_available', False):
             return 'hevc_qsv'
-        elif gpu_info['vaapi_available']:
+        elif gpu_info.get('vaapi_available', False):
             return 'hevc_vaapi'
         else:
             return 'libx265'
@@ -1949,4 +1954,3 @@ def picture_in_picture_videos(video1_path: str, video2_path: str, output_path: s
 
 
 # Fungsi extract_audio_from_video telah dihapus karena tidak digunakan di tempat lain
-

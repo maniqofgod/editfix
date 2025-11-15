@@ -94,12 +94,15 @@ def get_optimal_gpu_encoder(codec='h264', gpu_info=None, force_gpu=False):
     if gpu_info is None:
         gpu_info = detect_gpu_acceleration()
 
-    # Prioritize NVIDIA GPU (NVENC) over Intel GPU (QSV) for better performance
+    # Check if there is actually a GPU device available
+    has_actual_gpu = (gpu_info['gpu_memory'] > 0 and gpu_info['gpu_name'] is not None)
+
+    # Prioritize NVIDIA GPU (NVENC) over Intel GPU (QSV) over VA-API for better performance
     if codec == 'h264':
-        # NVIDIA GPU has higher priority than Intel GPU
-        if gpu_info['nvenc_available']:
+        # NVIDIA GPU has higher priority than Intel GPU, but only if actual GPU device exists
+        if gpu_info['nvenc_available'] and has_actual_gpu:
             return 'h264_nvenc'
-        elif gpu_info['qsv_available']:
+        elif gpu_info['qsv_available'] and has_actual_gpu:
             return 'h264_qsv'
         elif gpu_info['vaapi_available']:
             return 'h264_vaapi'
@@ -107,9 +110,9 @@ def get_optimal_gpu_encoder(codec='h264', gpu_info=None, force_gpu=False):
             # If no GPU acceleration available, use software encoder
             return 'libx264'
     elif codec == 'h265':
-        if gpu_info['nvenc_available']:
+        if gpu_info['nvenc_available'] and has_actual_gpu:
             return 'hevc_nvenc'
-        elif gpu_info['qsv_available']:
+        elif gpu_info['qsv_available'] and has_actual_gpu:
             return 'hevc_qsv'
         elif gpu_info['vaapi_available']:
             return 'hevc_vaapi'
@@ -140,10 +143,17 @@ def _escape_font_path_for_ffmpeg(path: str) -> str:
     return path
 
 def _get_ffmpeg_path(settings: Dict[str, Any]) -> str:
-    ffmpeg_path_from_config = settings.get('FFMPEG_PATH')
+    # First try settings, then config, then default
+    ffmpeg_path_from_config = settings.get('FFMPEG_PATH') or settings.get('ffmpeg_path')
     if ffmpeg_path_from_config and os.path.exists(ffmpeg_path_from_config):
         return ffmpeg_path_from_config
-    return "ffmpeg"
+
+    # Try FFmpeg installed in system
+    system_ffmpeg = shutil.which('ffmpeg')
+    if system_ffmpeg:
+        return system_ffmpeg
+
+    return FFMPEG_PATH  # default fallback
 
 def _apply_filters(stream: ffmpeg.Stream, settings: Dict[str, Any], for_combine: bool = False, target_pix_fmt: str = 'yuv420p') -> ffmpeg.Stream:
     """Menerapkan semua filter video yang diperlukan secara berurutan."""
@@ -153,15 +163,15 @@ def _apply_filters(stream: ffmpeg.Stream, settings: Dict[str, Any], for_combine:
         W, H = 1080, 1920
         split = stream.filter_multi_output('split')
         # Use target pixel format for consistency with encoder
-        bg = split[0].filter('scale', W, H, force_original_aspect_ratio='increase').filter('crop', W, H).filter('gblur', sigma=20).filter('setsar', 1).filter('format', target_pix_fmt)
-        fg = split[1].filter('scale', W, H, force_original_aspect_ratio='decrease').filter('setsar', 1).filter('format', target_pix_fmt)
+        bg = split[0].filter('scale', W, H, force_original_aspect_ratio='increase').filter('crop', W, H).filter('gblur', sigma=20).filter('format', target_pix_fmt)
+        fg = split[1].filter('scale', W, H, force_original_aspect_ratio='decrease').filter('format', target_pix_fmt)
         stream = ffmpeg.filter([bg, fg], 'overlay', '(W-w)/2', '(H-h)/2').filter('format', target_pix_fmt)
     elif aspect_ratio == 'blur_1_1':
         W, H = 1080, 1080
         split = stream.filter_multi_output('split')
         # Use target pixel format for consistency with encoder
-        bg = split[0].filter('scale', W, H, force_original_aspect_ratio='increase').filter('crop', W, H).filter('gblur', sigma=20).filter('setsar', 1).filter('format', target_pix_fmt)
-        fg = split[1].filter('setsar', 1).filter('format', target_pix_fmt)
+        bg = split[0].filter('scale', W, H, force_original_aspect_ratio='increase').filter('crop', W, H).filter('gblur', sigma=20).filter('format', target_pix_fmt)
+        fg = split[1].filter('format', target_pix_fmt)
         stream = ffmpeg.filter([bg, fg], 'overlay', '(W-w)/2', '(H-h)/2').filter('format', target_pix_fmt)
 
     if settings.get('layout_title'):
@@ -513,8 +523,8 @@ def process_single_clip(input_path: str, output_path: str, settings: Dict[str, A
             filter_pix_fmt = 'yuv420p'  # Use yuv420p for filter compatibility
             output_pix_fmt = 'yuv420p'  # Use yuv420p to avoid CUDA issues
         elif gpu_encoder == 'h264_vaapi':
-            filter_pix_fmt = 'vaapi'
-            output_pix_fmt = 'vaapi'
+            filter_pix_fmt = 'yuv420p'  # Apply filters in software domain
+            output_pix_fmt = 'vaapi'    # Output in hardware format
         elif gpu_encoder == 'h264_qsv':
             filter_pix_fmt = 'yuv420p'  # QSV typically works with yuv420p
             output_pix_fmt = 'yuv420p'
@@ -527,17 +537,13 @@ def process_single_clip(input_path: str, output_path: str, settings: Dict[str, A
 
         output_streams = [video_stream]
 
-        # Force CPU encoding when video effects are applied to avoid compatibility issues
-        if gpu_encoder in ['h264_nvenc', 'h264_vaapi', 'h264_qsv'] and not settings.get('video_effects_enabled'):
-            # Check if we're using complex video layout that might not work with GPU
-            video_layout = settings.get('video_layout', 'original')
+        # Check if video effects or complex layouts are applied
+        has_effects_or_layout = settings.get('video_effects_enabled') or settings.get('video_layout', 'original') != 'original'
 
-            # Prioritize GPU usage even for complex layouts - user prefers GPU performance
-            if video_layout in ['blur_9_16', 'blur_1_1']:
-                logger.info(f"[RENDER-GPU] PRIORITIZING GPU for complex layout '{video_layout}' - Using: {gpu_encoder}")
-            else:
-                logger.info(f"[RENDER-GPU] Using GPU encoder: {gpu_encoder} with pixel format: {output_pix_fmt}")
-
+        # GPU encoders can handle basic effects and layouts but may have compatibility issues with complex filtergraphs
+        # For now, force CPU encoding when effects or complex layouts are used to ensure reliability
+        if gpu_encoder in ['h264_nvenc', 'h264_vaapi', 'h264_qsv'] and not has_effects_or_layout:
+            logger.info(f"[RENDER-GPU] Using GPU encoder for simple rendering: {gpu_encoder} with pixel format: {output_pix_fmt}")
             output_kwargs = {
                 'vcodec': gpu_encoder,
                 'preset': 'fast',
@@ -545,8 +551,8 @@ def process_single_clip(input_path: str, output_path: str, settings: Dict[str, A
                 'pix_fmt': output_pix_fmt,
                 'movflags': '+faststart'
             }
-        elif gpu_encoder == 'libx264':
-            # Use software encoder libx264
+        else:
+            # Use software encoder libx264 for effects, complex layouts, or when GPU is unavailable/unsafe
             output_kwargs = {
                 'vcodec': 'libx264',
                 'preset': 'fast',
@@ -554,15 +560,7 @@ def process_single_clip(input_path: str, output_path: str, settings: Dict[str, A
                 'pix_fmt': 'yuv420p',
                 'movflags': '+faststart'
             }
-            logger.info("[RENDER-GPU] Using software encoder: libx264")
-        else:
-            # Fallback to copy if no encoder available
-            output_kwargs = {
-                'vcodec': 'copy',
-                'acodec': 'aac',
-                'movflags': '+faststart'
-            }
-            logger.info("[RENDER-GPU] Using copy encoder as fallback")
+            logger.info("[RENDER-GPU] Using software encoder: libx264 (due to effects/layouts or GPU incompatibility)")
 
         # Periksa apakah video sumber memiliki stream audio
         if has_audio_stream(input_path):

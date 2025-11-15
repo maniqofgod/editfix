@@ -58,6 +58,9 @@ celery_app.conf.update(
         'priority_steps': [0, 3, 6, 9],  # Mendukung prioritas tugas
     },
 
+    # Konfigurasi koneksi broker untuk menghilangkan peringatan deprecation di Celery 6.0+
+    broker_connection_retry_on_startup=True,
+
     # Menyimpan traceback lengkap saat task gagal.
     result_extended=True,
     

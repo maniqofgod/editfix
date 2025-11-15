@@ -21,7 +21,7 @@ librosa==0.10.1
 opencv-python==4.8.1.78
 Pillow==10.1.0
 pydub==0.25.1
-numpy==1.24.3
+numpy==1.26.4
 pytz==2023.3
 cryptography==41.0.7
 Alembic==1.12.1
@@ -33,5 +33,3 @@ tiktoken==0.5.1
 google-api-python-client==2.110.0
 google-auth==2.40.3
 google-auth-oauthlib==1.2.0
-TTS>=0.22.0
-g2p-id==0.0.4

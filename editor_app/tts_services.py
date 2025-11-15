@@ -9,35 +9,39 @@ from flask import current_app, flash
 import soundfile as sf
 from .models import db, SharedMedia
 import subprocess
-from g2p_id import G2P
-from g2p_id.g2p import Predictor
+try:
+    from g2p_id import G2P
+    from g2p_id.g2p import Predictor
+    # Monkey patch Predictor to fix ONNX input dtype issue
+    _original_predict = Predictor.predict
+except ImportError:
+    G2P = None
+    Predictor = None
 
-# Monkey patch Predictor to fix ONNX input dtype issue
-_original_predict = Predictor.predict
+if Predictor is not None:
+    def _patched_predict(self, word: str) -> str:
+        """
+        Patched predict method to ensure ONNX input dtype issue.
+        """
+        text = [self.vocab.index(c) if c != "e" else self.mask_token_id for c in word]
+        text.extend([0] * (32 - len(text)))  # Pad to 32 tokens
+        input_1 = np.array([text], dtype=np.int64)
+        (predictions,) = self.session.run(None, {"input_1": input_1})
 
-def _patched_predict(self, word: str) -> str:
-    """
-    Patched predict method to ensure ONNX input is int64 dtype.
-    """
-    text = [self.vocab.index(c) if c != "e" else self.mask_token_id for c in word]
-    text.extend([0] * (32 - len(text)))  # Pad to 32 tokens
-    input_1 = np.array([text], dtype=np.int64)
-    (predictions,) = self.session.run(None, {"input_1": input_1})
+        # find masked idx token
+        _, masked_index = np.where(input_1 == self.mask_token_id)
 
-    # find masked idx token
-    _, masked_index = np.where(input_1 == self.mask_token_id)
+        # get prediction at those masked index only
+        mask_prediction = predictions[0][masked_index]
+        predicted_ids = np.argmax(mask_prediction, axis=1)
 
-    # get prediction at those masked index only
-    mask_prediction = predictions[0][masked_index]
-    predicted_ids = np.argmax(mask_prediction, axis=1)
+        # replace mask with predicted token
+        for i, idx in enumerate(masked_index):
+            text[idx] = predicted_ids[i]
 
-    # replace mask with predicted token
-    for i, idx in enumerate(masked_index):
-        text[idx] = predicted_ids[i]
+        return "".join([self.vocab[i] for i in text if i != 0])
 
-    return "".join([self.vocab[i] for i in text if i != 0])
-
-Predictor.predict = _patched_predict
+    Predictor.predict = _patched_predict
 
 try:
     from TTS.api import TTS
@@ -79,7 +83,7 @@ def initialize_tts_model(language_code: str = "id"):
     global tts_model, g2p
 
     # Initialize G2P
-    if g2p is None:
+    if g2p is None and G2P is not None:
         try:
             g2p = G2P()
             current_app.logger.info("G2P initialized successfully.")

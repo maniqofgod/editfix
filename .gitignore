@@ -53,3 +53,9 @@ build/
 
 # Temporary TTS repository
 temp_tts_repo/
+
+# Large model and binary files
+editor_app/static/tts_models/checkpoint_1260000-inference.pth
+ffmpeg.exe
+ffplay.exe
+ffprobe.exe

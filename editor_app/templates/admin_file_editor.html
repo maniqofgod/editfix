@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin - Edit File{% endblock %}
+
+{% block head_styles %}
+<style>
+    #file-content-textarea {
+        font-family: var(--bs-font-monospace);
+        font-size: 0.9rem;
+        min-height: 60vh;
+    }
+</style>
+{% endblock %}
+
+{% block content_header %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-pencil-square text-primary me-2"></i>Edit File</h1>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <form method="POST" action="{{ url_for('admin.file_manager_save') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="file_path" value="{{ file_path }}">
+        
+        <div class="card">
+            <div class="card-header">
+                <h5>Editing: <code>{{ file_path }}</code></h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="file-content-textarea" class="form-label">File Content:</label>
+                    <textarea class="form-control" id="file-content-textarea" name="file_content" rows="20">{{ file_content }}</textarea>
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{{ url_for('admin.file_manager', path=parent_path) }}" class="btn btn-secondary">Batal</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save-fill me-2"></i>Simpan Perubahan</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

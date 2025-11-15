@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <title>{% block title %}{{ config.get('APP_NAME', 'Aplikasi Video Editor') }}{% endblock %} - {{ config.get('APP_NAME', 'AutoEditor AI') }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <!-- Google Fonts API preconnect for faster loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Base Google Fonts (will be dynamically extended by JavaScript) -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2215%22 fill=%22%230d6efd%22/><text y=%22.9em%22 font-size=%2280%22 x=%2250%%22 text-anchor=%22middle%22 fill=%22white%22>A</text></svg>">
+
+    <style>
+        :root {
+            --bs-body-bg-rgb: 15, 15, 35;
+            --navbar-height: 56px;
+            --bs-link-decoration: none;
+            /* Professional Glass Theme Variables */
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #16213e;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f1f5f9;
+            --primary-color: #6366f1;
+        }
+        [data-bs-theme="dark"] {
+            --bs-body-bg-rgb: 15, 15, 35;
+            --bs-tertiary-bg: rgba(26, 26, 46, 0.8);
+            --bs-border-color: rgba(255, 255, 255, 0.1);
+            --bs-border-color-translucent: rgba(255, 255, 255, 0.15);
+            --bs-body-bg: var(--bg-primary);
+        }
+        body {
+            background-color: rgb(var(--bs-body-bg-rgb));
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-top: var(--navbar-height);
+        }
+        main { flex: 1; }
+        .footer {
+            font-size: 0.875em;
+            padding: 1rem 0;
+            border-top: 1px solid var(--glass-border, rgba(255,255,255,0.1));
+            background: var(--glass-bg, rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .toast-container { z-index: 1100 !important; }
+        .navbar-brand .logo-svg {
+            width: 28px; height: 28px; margin-right: 0.5rem;
+            vertical-align: text-bottom;
+        }
+        .dropdown-menu-dark {
+             --bs-dropdown-link-hover-bg: #343a40;
+        }
+        .spin-icon {
+            animation: spin 1.5s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/professional-glass-theme.css') }}">
+    {% block head_styles %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg fixed-top navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="{{ url_for('main_views.home') }}">
+                <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="logoGradientNav" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0d6efd;" /><stop offset="100%" style="stop-color:#6f42c1;" /></linearGradient></defs>
+                    <rect width="100" height="100" rx="15" fill="url(#logoGradientNav)"/><text x="50%" y="70%" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-size="55" font-weight="bold" fill="white">A</text>
+                </svg>
+                {{ app_name or config.get('APP_NAME', 'AutoEditor AI') }}
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main_views.editor' %}active{% endif %}" href="{{ url_for('main_views.editor') }}"><i class="bi bi-pencil-square me-1"></i>Editor</a></li>
+                    <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main_views.history' %}active{% endif %}" href="{{ url_for('main_views.history') }}"><i class="bi bi-clock-history me-1"></i>Riwayat</a></li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav ms-auto d-flex align-items-center">
+                    <li class="nav-item">
+                        <button class="btn btn-outline-secondary btn-sm" id="theme-info-btn" title="Tema Gelap Profesional dengan Efek Glass">
+                            <i class="bi bi-stars" id="theme-icon-glass"></i>
+                        </button>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin %}
+                        <li class="nav-item dropdown ms-2">
+                            <a class="nav-link dropdown-toggle {% if request.blueprint == 'admin' %}active{% endif %}" href="#" id="adminMenuDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-shield-lock-fill me-1"></i>Admin
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark" aria-labelledby="adminMenuDropdown">
+                                <li><a class="dropdown-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-person-badge-fill me-2"></i>Dashboard</a></li>
+                                <li><a class="dropdown-item {% if request.endpoint == 'admin.jobs' %}active{% endif %}" href="{{ url_for('admin.jobs') }}"><i class="bi bi-list-task me-2"></i>Proses Video</a></li>
+                                <li><a class="dropdown-item {% if request.endpoint == 'admin.manage_shared_media' %}active{% endif %}" href="{{ url_for('admin.manage_shared_media') }}"><i class="bi bi-collection-play me-2"></i>Pustaka Media</a></li>
+                                <li><a class="dropdown-item {% if request.endpoint == 'admin.admin_source_media' %}active{% endif %}" href="{{ url_for('admin.admin_source_media') }}"><i class="bi bi-folder-symlink me-2"></i>File Sumber</a></li>
+                                <li><a class="dropdown-item {% if request.endpoint == 'admin.manage_api_keys' %}active{% endif %}" href="{{ url_for('admin.manage_api_keys') }}"><i class="bi bi-key-fill me-2"></i>Kunci API</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                        {% else %}
+                        <li class="nav-item dropdown ms-2">
+                            <a class="nav-link dropdown-toggle" href="#" id="userMenuDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle me-1"></i>{{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark" aria-labelledby="userMenuDropdown">
+                                <li><a class="dropdown-item" href="#" id="hard-reset-button"><i class="bi bi-eraser-fill me-2"></i>Bersihkan Cache & Reset</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid my-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="row justify-content-center mb-3">
+                    <div class="col-md-10 col-lg-8">
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['primary', 'secondary', 'success', 'danger', 'warning', 'info'] else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content_header %}{% endblock %}
+
+        <div class="main-content-wrapper">
+        {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer mt-auto text-center py-3">
+        <div class="container">
+            <span class="text-muted">© {{ now.year }} {{ app_name or config.get('APP_NAME') }}. Versi {{ app_version or config.get('APP_VERSION') }}.</span>
+        </div>
+    </footer>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        (function() {
+            'use strict';
+
+            // Professional Dark Glass Theme - Fixed Dark Mode Only
+            const setGlassTheme = () => {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
+                // Always show the glass theme icon
+                const glassIcon = document.getElementById('theme-icon-glass');
+                if (glassIcon) {
+                    glassIcon.classList.add('text-primary');
+                }
+            };
+
+            // Initialize theme on page load
+            setGlassTheme();
+
+            // Add tooltip functionality for theme info button
+            window.addEventListener('DOMContentLoaded', () => {
+                const themeInfoBtn = document.getElementById('theme-info-btn');
+                if (themeInfoBtn) {
+                    // Show theme information on click
+                    themeInfoBtn.addEventListener('click', () => {
+                        if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                            const tooltip = new bootstrap.Tooltip(themeInfoBtn, {
+                                title: 'Tema Gelap Profesional dengan Efek Liquid Glass - Mode gelap eksklusif untuk pengalaman visual terbaik',
+                                placement: 'bottom',
+                                trigger: 'manual'
+                            });
+                            tooltip.show();
+
+                            // Hide tooltip after 3 seconds
+                            setTimeout(() => {
+                                tooltip.hide();
+                            }, 3000);
+                        } else {
+                            // Fallback for browsers without Bootstrap tooltips
+                            alert('Tema Gelap Profesional dengan Efek Liquid Glass\n\nMode gelap eksklusif untuk pengalaman visual terbaik dengan efek glassmorphism yang elegan.');
+                        }
+                    });
+                }
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

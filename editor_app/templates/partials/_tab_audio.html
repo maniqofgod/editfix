@@ -1,0 +1,140 @@
+<!-- editor_app/templates/partials/_tab_audio.html -->
+<h5><i class="bi bi-volume-up-fill me-2 text-primary"></i>Pengaturan Audio</h5>
+
+<div class="mb-3">
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="audio_mode" id="audio_original" value="original" checked>
+        <label class="form-check-label" for="audio_original">Gunakan Audio Asli Video</label>
+    </div>
+    <div class="mt-2 ms-4 conditional-option" id="original-audio-volume-control">
+        <div class="mb-2">
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="volume_mode" id="volume_mode_manual" value="manual" checked>
+                <label class="form-check-label" for="volume_mode_manual">Volume Manual</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="volume_mode" id="volume_mode_auto" value="auto">
+                <label class="form-check-label" for="volume_mode_auto">Volume Preset</label>
+            </div>
+        </div>
+        
+        <div id="manual-volume-controls">
+            <label for="original_video_volume" class="form-label-sm">Volume Audio Asli (%):</label>
+            <input type="range" class="form-range" name="original_video_volume" id="original_video_volume" value="100" min="0" max="200" step="1">
+            <span id="original_video_volume_value" class="badge bg-secondary">100%</span>
+        </div>
+        
+        <div id="auto-volume-controls" class="d-none">
+            <label for="volume_preset" class="form-label-sm">Pilih Preset Volume:</label>
+            <select class="form-select form-select-sm" name="volume_preset" id="volume_preset">
+                <option value="original_100_bgm_100">Video Asli 100% - BGM 100%</option>
+                <option value="original_0_bgm_100">Video Asli 0% - BGM 100%</option>
+                <option value="original_50_bgm_100">Video Asli 50% - BGM 100%</option>
+                <option value="original_100_bgm_50">Video Asli 100% - BGM 50%</option>
+                <option value="original_70_bgm_100">Video Asli 70% - BGM 100%</option>
+                <option value="original_30_bgm_100">Video Asli 30% - BGM 100%</option>
+                <option value="original_20_bgm_150">Video Asli 20% - BGM 150%</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="audio_mode" id="audio_replace" value="replace">
+        <label class="form-check-label" for="audio_replace">Ganti / Campur dengan Sumber Lain</label>
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="audio_mode" id="audio_remove" value="remove">
+        <label class="form-check-label" for="audio_remove">Hapus Audio Sepenuhnya</label>
+    </div>
+</div>
+
+<div id="audio-replace-options" class="p-3 border rounded bg-light-subtle conditional-option">
+    <h6 class="mb-3"><i class="bi bi-music-note-list"></i> Pilih Sumber Audio Baru</h6>
+    
+    <div class="mb-3">
+        <div class="form-check"><input class="form-check-input" type="radio" name="audio_source" id="audio_src_library" value="library" checked><label class="form-check-label" for="audio_src_library">Pustaka Media</label></div>
+        <div id="audio-source-library-div" class="mt-2 conditional-option"><div class="input-group input-group-sm"><select class="form-select" name="shared_audio_id" id="shared_audio_id_select"><option value="" selected>-- Pilih Musik dari Pustaka --</option>{% for audio in audios %}<option value="{{ audio.id }}" data-path="/shared_media/audio/{{ audio.filename if audio.filename else '' }}">{{ audio.display_name | e }}</option>{% endfor %}</select><button class="btn btn-outline-secondary" type="button" id="preview_library_audio_btn" title="Preview Audio Pustaka" disabled><i class="bi bi-play-circle-fill"></i></button></div></div>
+    </div>
+
+    <div class="mb-3">
+        <div class="form-check"><input class="form-check-input" type="radio" name="audio_source" id="audio_src_local" value="local"><label class="form-check-label" for="audio_src_local">Unggah File Audio</label></div>
+        <div id="audio-source-local-div" class="mt-2 conditional-option"><input class="form-control form-control-sm" type="file" name="local_audio_file" accept="audio/*"></div>
+    </div>
+
+    <div class="mb-3">
+        <div class="form-check"><input class="form-check-input" type="radio" name="audio_source" id="audio_src_search" value="search"><label class="form-check-label" for="audio_src_search">Cari SoundCloud</label></div>
+        <div id="audio-source-search-div" class="mt-2 conditional-option">
+            <div class="input-group input-group-sm">
+                <input type="text" id="soundcloud-query-input" class="form-control" placeholder="Judul lagu, artis..." autocomplete="off">
+                <button class="btn btn-primary" type="button" id="soundcloud-search-action-button" data-action="search-soundcloud" data-bs-toggle="modal" data-bs-target="#soundcloud-search-results-modal">
+                    <i class="bi bi-search"></i> Cari
+                </button>
+            </div>
+            <div class="form-text small mt-1 text-muted">Masukkan kata kunci dan klik tombol Cari untuk mencari musik di SoundCloud.</div>
+            <input type="hidden" name="soundcloud_url" id="soundcloud_url_form_input">
+            <input type="hidden" name="soundcloud_track_title" id="soundcloud_track_title_form_input">
+            <input type="hidden" name="soundcloud_track_artist" id="soundcloud_track_artist_form_input">
+            <div id="soundcloud-selected-track-info-display" class="form-text small mt-1 text-success fw-bold d-none"></div>
+        </div>
+    </div>
+
+    <!-- Regular audio trimming section -->
+    <div class="mb-3 mt-4">
+        <label class="form-label">Potong Audio:</label>
+        <div class="row g-2">
+            <div class="col-6">
+                <div class="input-group">
+                    <span class="input-group-text">Mulai</span>
+                    <input type="text" class="form-control" name="audio_trim_start" id="audio_trim_start" placeholder="00:00">
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="input-group">
+                    <span class="input-group-text">Akhir</span>
+                    <input type="text" class="form-control" name="audio_trim_end" id="audio_trim_end" placeholder="00:00">
+                </div>
+            </div>
+        </div>
+        <small class="form-text text-muted">Format: mm:ss atau detik. Kosongkan untuk tidak memotong.</small>
+    </div>
+
+    <hr class="my-4">
+    <h6 class="mt-3 mb-2"><i class="bi bi-sliders"></i> Volume Mixing</h6>
+    <p class="small text-muted mb-2">Atur volume audio asli video dan audio baru. Jika hanya mengganti (tidak mencampur), set Volume Audio Asli ke 0.</p>
+    
+    <div class="mb-2">
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="mix_volume_mode" id="mix_volume_mode_manual" value="manual" checked>
+            <label class="form-check-label" for="mix_volume_mode_manual">Volume Manual</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="mix_volume_mode" id="mix_volume_mode_auto" value="auto">
+            <label class="form-check-label" for="mix_volume_mode_auto">Volume Preset</label>
+        </div>
+    </div>
+    
+    <div id="manual-mix-volume-controls">
+        <div class="row gx-3">
+            <div class="col-md-6 mb-2 mb-md-0">
+                <label for="original_video_volume_mix" class="form-label-sm">Volume Audio Asli (%):</label>
+                <input type="number" class="form-control form-control-sm" name="original_video_volume_mix" id="original_video_volume_mix" value="70" min="0" max="200" step="1">
+            </div>
+            <div class="col-md-6">
+                <label for="bgm_volume_mix_percent_input" class="form-label-sm">Volume BGM/TTS (%):</label>
+                <input type="number" class="form-control form-control-sm" name="bgm_volume_mix_percent" id="bgm_volume_mix_percent_input" value="30" min="0" max="200" step="1">
+            </div>
+        </div>
+    </div>
+    
+    <div id="auto-mix-volume-controls" class="d-none">
+        <label for="mix_volume_preset" class="form-label-sm">Pilih Preset Volume:</label>
+        <select class="form-select form-select-sm" name="mix_volume_preset" id="mix_volume_preset">
+            <option value="original_100_bgm_0">Video Asli 100% - BGM 0%</option>
+            <option value="original_0_bgm_100">Video Asli 0% - BGM 100%</option>
+            <option value="original_50_bgm_100">Video Asli 50% - BGM 100%</option>
+            <option value="original_100_bgm_50">Video Asli 100% - BGM 50%</option>
+            <option value="original_70_bgm_30">Video Asli 70% - BGM 30%</option>
+            <option value="original_30_bgm_70">Video Asli 30% - BGM 70%</option>
+            <option value="original_0_bgm_50">Video Asli 0% - BGM 50%</option>
+        </select>
+    </div>
+</div>

@@ -1,0 +1,399 @@
+{% extends 'layout.html' %}
+{% block title %}Riwayat Pekerjaan{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h1><i class="bi bi-clock-history text-primary me-2"></i>Riwayat Pekerjaan</h1>
+        <div class="btn-toolbar">
+            {% if current_user.is_admin %}
+                {% if current_filters.view == 'all' %}
+                <a href="{{ url_for('main_views.history') }}" class="btn btn-outline-secondary me-2"><i class="bi bi-person-fill"></i> Hanya Milik Saya</a>
+                {% else %}
+                <a href="{{ url_for('main_views.history', view='all') }}" class="btn btn-outline-secondary me-2"><i class="bi bi-people-fill"></i> Tampilkan Semua</a>
+                {% endif %}
+            {% endif %}
+             <a href="{{ url_for('main_views.editor') }}" class="btn btn-primary"><i class="bi bi-plus-circle-fill"></i> Buat Pekerjaan Baru</a>
+        </div>
+    </div>
+
+    {% if current_user.is_admin %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('main_views.history') }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="filename" class="form-label form-label-sm">Cari Nama File</label>
+                        <input type="text" name="filename" id="filename" class="form-control form-control-sm" value="{{ current_filters.filename or '' }}">
+                    </div>
+                    <div class="col-md-5">
+                        <label for="user_id" class="form-label form-label-sm">Filter Pengguna</label>
+                        <select name="user_id" id="user_id" class="form-select form-select-sm">
+                            <option value="">Semua Pengguna</option>
+                            {% for user in all_users %}
+                            <option value="{{ user.id }}" {% if current_filters.user_id == user.id %}selected{% endif %}>{{ user.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i> Cari</button>
+                    </div>
+                </div>
+                <input type="hidden" name="view" value="{{ current_filters.view or '' }}">
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div id="bulkActionBar" class="alert alert-secondary d-none mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <span><span id="selectedCount">0</span> item dipilih</span>
+            <div>
+                <button id="bulkDeleteBtn" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash3-fill"></i> Hapus Item Terpilih
+                </button>
+                <button id="cancelSelectionBtn" class="btn btn-outline-secondary btn-sm ms-2">
+                    <i class="bi bi-x-circle"></i> Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0"> 
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0 align-middle"> 
+                    <thead class="table-light"> 
+                        <tr>
+                            <th scope="col" class="text-center" style="width: 5%;">
+                                <div class="form-check">
+                                    <input class="form-check-input select-all-checkbox" type="checkbox" id="selectAllHistory">
+                                    <label class="form-check-label" for="selectAllHistory"></label>
+                                </div>
+                            </th>
+                            <th scope="col" style="width: 10%;">Thumbnail</th>
+                            <th scope="col" style="width: 20%;">File & ID</th>
+                            {% if current_user.is_admin and request.args.get('view') == 'all' %}<th scope="col" style="width: 10%;">Pengguna</th>{% endif %}
+                            <th scope="col" class="text-center" style="width: 12%;">Status</th>
+                            <th scope="col" class="text-center" style="width: 10%;">Ukuran Hasil</th>
+                            <th scope="col" style="width: 15%;">Selesai Pada</th>
+                            <th scope="col" class="text-end" style="min-width: 180px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body"> {# Beri ID untuk event listener JS #}
+                        {% if jobs_pagination.items %}
+                            {% for job in jobs_pagination.items %}
+                            <tr id="job-{{ job.id }}" class="job-row-item" data-status="{{ job.status }}">
+                                <td class="text-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input job-checkbox" type="checkbox" id="job-check-{{ job.id }}" value="{{ job.id }}">
+                                        <label class="form-check-label" for="job-check-{{ job.id }}"></label>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% set result_data = job.get_result_dict() %}
+                                    {% if result_data.thumbnail_path %}
+                                        <a href="{{ url_for('main_views.download_thumbnail', task_id=job.id) }}" target="_blank">
+                                            <img src="{{ url_for('main_views.download_thumbnail', task_id=job.id) }}" alt="Thumbnail" style="width: 50px; height: auto; border-radius: 4px;">
+                                        </a>
+                                    {% else %}
+                                        <div style="width: 100px; height: 56px; background-color: #f0f0f0; border-radius: 4px;" class="d-flex align-items-center justify-content-center">
+                                            <small class="text-muted">N/A</small>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="d-block fw-semibold text-truncate" title="{{ job.original_filename or 'N/A' }}">{{ job.original_filename or 'N/A' }}</span>
+                                    <small class="text-muted" title="{{ job.id }}">ID: {{ job.id[:8] }}...</small>
+                                </td>
+                                {% if current_user.is_admin and current_filters.view == 'all' %}
+                                <td><small>{{ job.user.username if job.user else 'N/A' }}</small></td>
+                                {% endif %}
+                                <td class="text-center">
+                                    {% if job.status == 'SUCCESS' %}<span class="badge text-bg-success"><i class="bi bi-check-circle-fill me-1"></i>Sukses</span>
+                                    {% elif job.status == 'FAILURE' %}<span class="badge text-bg-danger"><i class="bi bi-x-circle-fill me-1"></i>Gagal</span>
+                                    {% elif job.status == 'REVOKED' %}<span class="badge text-bg-warning text-dark"><i class="bi bi-slash-circle-fill me-1"></i>Batal</span>
+                                    {% elif job.status in ['PENDING', 'STARTED', 'PROGRESS'] %}<span class="badge text-bg-info"><i class="bi bi-hourglass-split me-1 spin-icon"></i>Proses</span>
+                                    {% elif job.status == 'ARCHIVED' %}<span class="badge text-bg-light text-dark border"><i class="bi bi-archive-fill me-1"></i>Diarsipkan</span>
+                                    {% else %}<span class="badge text-bg-secondary">{{ job.status | title }}</span>{% endif %}
+                                </td>
+                                <td class="text-center"><small>{{ job.formatted_size or '-' }}</small></td>
+                                <td><small title="{{ job.finished_at or job.created_at }} UTC / {{ job.local_finished_at or job.local_created_at }} WIB">{{ (job.local_finished_at or job.local_created_at).strftime('%d %b %Y, %H:%M') }} WIB</small></td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        {% set result_data = job.get_result_dict() %}
+                                        {% if job.status == 'SUCCESS' and result_data and result_data.get('status') in ['success', 'partial_success'] %}
+                                            <div class="d-flex flex-column align-items-end">
+                                                {% if result_data.type in ['video_penuh', 'bundle', 'full_video_with_transitions', 'merge'] and (result_data.filename or result_data.output_filename) %}
+                                                    <a href="{{ url_for('processing.download_processed_file', filename=result_data.filename or result_data.output_filename) }}" class="btn btn-outline-primary btn-sm" title="Unduh Hasil Video"><i class="bi bi-download"></i> Unduh</a>
+                                                {% elif result_data.type in ['clips_cut', 'hightlight'] and result_data.clips %}
+                                                    <div class="btn-group w-100 mb-1" role="group">
+                                                        <button class="btn btn-outline-primary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Unduh Klip"><i class="bi bi-collection-play"></i> Klip ({{ result_data.clips|length }})</button>
+                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                        {% for clip in result_data.clips %}
+                                                            <li><a class="dropdown-item" href="{{ url_for('processing.download_processed_file', filename=clip.filename.replace('\\', '/')) }}">{{ clip.filename | truncate(35) }}</a></li>
+                                                        {% endfor %}
+                                                        </ul>
+                                                    </div>
+                                                    <a href="{{ url_for('processing.download_all_clips', task_id=job.id) }}" class="btn btn-sm btn-success w-100"><i class="bi bi-file-zip-fill"></i> Unduh Semua (.zip)</a>
+                                                {% endif %}
+                                                <small class="text-muted mt-1" style="font-size: 0.7rem;">Hapus dalam 24 jam</small>
+                                            </div>
+                                        {% elif job.status == 'ARCHIVED' %}
+                                            <span class="text-muted fst-italic small">File Dihapus</span>
+                                        {% endif %}
+                                        
+                                        {# Tombol Delete akan ditambahkan di sini oleh JavaScript #}
+                                        <button type="button" class="btn btn-outline-danger delete-job-btn ms-1" 
+                                                data-task-id="{{ job.id }}" 
+                                                data-filename="{{ job.original_filename or 'pekerjaan ini' }}"
+                                                title="Hapus Pekerjaan dan Hasilnya">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr><td colspan="6" class="text-center p-5 text-muted"><i class="bi bi-folder2-open fs-2 d-block mb-2"></i>Belum ada riwayat pekerjaan.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% set pagination = jobs_pagination %}
+            {% if pagination and pagination.pages > 1 %}
+            <div class="card-footer bg-light d-flex justify-content-center py-2">
+                <nav aria-label="Navigasi Halaman Riwayat">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for(request.endpoint, page=pagination.prev_num, **request.view_args) }}">«</a></li>
+                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                             {% if page_num %}<li class="page-item {% if pagination.page == page_num %}active{% endif %}"><a class="page-link" href="{{ url_for(request.endpoint, page=page_num, **request.view_args) }}">{{ page_num }}</a></li>
+                             {% else %}<li class="page-item disabled"><span class="page-link">...</span></li>{% endif %}
+                        {% endfor %}
+                        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for(request.endpoint, page=pagination.next_num, **request.view_args) }}">»</a></li>
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# Kita akan mengaktifkan tombol delete dengan JS #}
+<script type="module">
+    import { showToast } from "{{ url_for('static', filename='js/utils.js') }}";
+
+    // Fungsi untuk memperbarui status pekerjaan
+    async function updateJobStatuses() {
+        const pendingJobs = document.querySelectorAll('tr.job-row-item[data-status="PENDING"], tr.job-row-item[data-status="STARTED"], tr.job-row-item[data-status="PROGRESS"]');
+        
+        for (const jobRow of pendingJobs) {
+            const taskId = jobRow.id.replace('job-', '');
+            try {
+                const response = await fetch(`/status/${taskId}`);
+                const result = await response.json();
+                
+                if (result && result.state) {
+                    // Perbarui badge status
+                    const statusCell = jobRow.querySelector('td:nth-child(4)');
+                    if (statusCell) {
+                        let newStatusHtml = '';
+                        
+                        if (result.state === 'SUCCESS') {
+                            newStatusHtml = '<span class="badge text-bg-success"><i class="bi bi-check-circle-fill me-1"></i>Sukses</span>';
+                            jobRow.setAttribute('data-status', 'SUCCESS');
+                            
+                            // Reload halaman jika status berubah menjadi SUCCESS untuk menampilkan tombol unduh
+                            window.location.reload();
+                        } else if (result.state === 'FAILURE') {
+                            newStatusHtml = '<span class="badge text-bg-danger"><i class="bi bi-x-circle-fill me-1"></i>Gagal</span>';
+                            jobRow.setAttribute('data-status', 'FAILURE');
+                        } else if (result.state === 'REVOKED') {
+                            newStatusHtml = '<span class="badge text-bg-warning text-dark"><i class="bi bi-slash-circle-fill me-1"></i>Batal</span>';
+                            jobRow.setAttribute('data-status', 'REVOKED');
+                        } else if (result.state === 'PROGRESS') {
+                            const progress = result.info && result.info.progress ? result.info.progress : 0;
+                            const statusMsg = result.info && result.info.status ? result.info.status : 'Memproses...';
+                            newStatusHtml = `<span class="badge text-bg-info"><i class="bi bi-hourglass-split me-1 spin-icon"></i>${statusMsg} (${progress}%)</span>`;
+                            jobRow.setAttribute('data-status', 'PROGRESS');
+                        } else {
+                            newStatusHtml = `<span class="badge text-bg-info"><i class="bi bi-hourglass-split me-1 spin-icon"></i>${result.state}</span>`;
+                            jobRow.setAttribute('data-status', result.state);
+                        }
+                        
+                        statusCell.innerHTML = newStatusHtml;
+                    }
+                }
+            } catch (error) {
+                console.error(`Error updating status for job ${taskId}:`, error);
+            }
+        }
+    }
+
+    // Jalankan pembaruan status setiap 5 detik
+    setInterval(updateJobStatuses, 5000);
+    
+    // Jalankan pembaruan status saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', updateJobStatuses);
+
+    // Single delete functionality
+    const historyTableBody = document.getElementById('history-table-body');
+    if (historyTableBody) {
+        historyTableBody.addEventListener('click', async (e) => {
+            const button = e.target.closest('button.delete-job-btn');
+            if (!button) return;
+
+            const taskId = button.dataset.taskId;
+            const filename = button.dataset.filename;
+
+            if (!confirm(`Anda yakin ingin menghapus riwayat untuk "${filename}"? File hasil yang terkait juga akan dihapus.`)) {
+                return;
+            }
+
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+            try {
+                // Endpoint ini sudah kita buat di main_views.py
+                const deleteUrl = `/job/delete/${taskId}`;
+                const response = await fetch(deleteUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    }
+                });
+                const result = await response.json();
+                showToast(result.message, result.status);
+
+                if (response.ok && result.status === 'success') {
+                    // Hapus baris dari tabel secara dinamis
+                    button.closest('tr').remove();
+                    updateSelectedCount(); // Update count after deletion
+                } else {
+                     button.disabled = false;
+                     button.innerHTML = '<i class="bi bi-trash3-fill"></i>';
+                }
+            } catch(err) {
+                showToast('Gagal menghapus pekerjaan: Kesalahan jaringan.', 'danger');
+                button.disabled = false;
+                button.innerHTML = '<i class="bi bi-trash3-fill"></i>';
+            }
+        });
+    }
+    
+    // Bulk selection and deletion functionality
+    const selectAllCheckbox = document.getElementById('selectAllHistory');
+    const bulkActionBar = document.getElementById('bulkActionBar');
+    const selectedCountElement = document.getElementById('selectedCount');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const cancelSelectionBtn = document.getElementById('cancelSelectionBtn');
+    const jobCheckboxes = document.querySelectorAll('.job-checkbox');
+    
+    // Function to update selected count and toggle action bar
+    function updateSelectedCount() {
+        const selectedCheckboxes = document.querySelectorAll('.job-checkbox:checked');
+        const count = selectedCheckboxes.length;
+        
+        selectedCountElement.textContent = count;
+        
+        if (count > 0) {
+            bulkActionBar.classList.remove('d-none');
+        } else {
+            bulkActionBar.classList.add('d-none');
+            selectAllCheckbox.checked = false;
+        }
+    }
+    
+    // Select all checkbox functionality
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', () => {
+            const isChecked = selectAllCheckbox.checked;
+            
+            jobCheckboxes.forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+            
+            updateSelectedCount();
+        });
+    }
+    
+    // Individual checkbox change event
+    jobCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            updateSelectedCount();
+            
+            // Update select all checkbox state
+            const allChecked = document.querySelectorAll('.job-checkbox:checked').length === jobCheckboxes.length;
+            selectAllCheckbox.checked = allChecked;
+        });
+    });
+    
+    // Cancel selection button
+    if (cancelSelectionBtn) {
+        cancelSelectionBtn.addEventListener('click', () => {
+            jobCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            selectAllCheckbox.checked = false;
+            updateSelectedCount();
+        });
+    }
+    
+    // Bulk delete functionality
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener('click', async () => {
+            const selectedIds = Array.from(document.querySelectorAll('.job-checkbox:checked')).map(cb => cb.value);
+            
+            if (selectedIds.length === 0) {
+                showToast('Tidak ada item yang dipilih', 'warning');
+                return;
+            }
+            
+            if (!confirm(`Anda yakin ingin menghapus ${selectedIds.length} item terpilih? File hasil yang terkait juga akan dihapus.`)) {
+                return;
+            }
+            
+            bulkDeleteBtn.disabled = true;
+            bulkDeleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menghapus...';
+            
+            try {
+                // Endpoint untuk bulk delete perlu dibuat di backend
+                const bulkDeleteUrl = `/job/bulk-delete`;
+                const response = await fetch(bulkDeleteUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ task_ids: selectedIds })
+                });
+                
+                const result = await response.json();
+                showToast(result.message, result.status);
+                
+                if (response.ok && result.status === 'success') {
+                    // Hapus baris yang dipilih dari tabel
+                    selectedIds.forEach(id => {
+                        const row = document.getElementById(`job-${id}`);
+                        if (row) row.remove();
+                    });
+                    
+                    updateSelectedCount();
+                }
+            } catch (err) {
+                showToast('Gagal menghapus item: Kesalahan jaringan', 'danger');
+            } finally {
+                bulkDeleteBtn.disabled = false;
+                bulkDeleteBtn.innerHTML = '<i class="bi bi-trash3-fill"></i> Hapus Item Terpilih';
+            }
+        });
+    }
+</script>
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!-- editor_app/templates/partials/_templates.html -->
+
+<!-- Template untuk satu item hasil pencarian SoundCloud di modal -->
+<template id="soundcloud-result-item-template">
+    <div class="soundcloud-track-item list-group-item list-group-item-action">
+        <div class="d-flex w-100 align-items-center">
+            <!-- Enhanced thumbnail container with fallback -->
+            <div class="sc-thumbnail me-3 no-image" data-letter="" role="img" aria-label="Track thumbnail">
+                <!-- Image will be inserted here by JavaScript if available -->
+                <!-- Otherwise, the data-letter attribute will be displayed -->
+                <img src="" alt="Album art" width="60" height="60"
+                     class="w-100 h-100" style="object-fit: cover; border-radius: 4px; display: none;"
+                     onerror="this.onerror=null; this.style.display='none'; this.parentNode.classList.add('no-image');">
+            </div>
+            <div class="track-info flex-grow-1 me-3">
+                <h6 class="track-title mb-0 text-truncate">Judul Track</h6>
+                <small class="track-uploader text-muted d-block text-truncate">Artis</small>
+                <small class="track-duration text-muted d-block">
+                    <i class="bi bi-clock me-1"></i><span>00:00</span>
+                </small>
+            </div>
+            <div class="track-actions d-flex flex-column gap-1">
+                <button type="button" class="btn btn-sm btn-outline-info preview-scloud-btn" data-webpage-url="">
+                    <i class="bi bi-play-circle-fill"></i> Preview
+                </button>
+                <button type="button" class="btn btn-sm btn-primary select-scloud-btn" data-track-url="" data-track-title="" data-track-artist="">
+                    <i class="bi bi-check-circle-fill"></i> Pilih
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Template untuk satu item Source Media di panel kiri -->
+<template id="source-media-item-template">
+    <div class="list-group-item list-group-item-action source-media-item d-flex justify-content-between align-items-center px-2 py-1" 
+         data-smi-id="" data-filename="" data-status-explicit="" data-file-exists="">
+        <div class="form-check flex-grow-1 me-2 overflow-hidden">
+            <input class="form-check-input source-media-checkbox" type="checkbox" name="source_media_ids[]" value="" id="">
+            <label class="form-check-label small text-truncate" for="">
+                Nama File Asli
+                <small class="text-muted">(Ukuran)</small>
+            </label>
+        </div>
+        <div class="d-flex align-items-center smi-actions flex-shrink-0">
+            <span class="badge status-badge-smi me-1 bg-secondary">MEMUAT...</span> 
+        </div>
+    </div>
+</template>

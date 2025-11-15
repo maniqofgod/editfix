@@ -1,0 +1,228 @@
+{% extends 'layout.html' %}
+{% block title %}Pustaka Media Bersama (Admin){% endblock %}
+
+{% block content_header %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-collection-play-fill text-info me-2"></i>Pustaka Media Bersama</h1>
+    <a href="{{ url_for('admin.media_form') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle-fill me-2"></i>Tambah Media Manual
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <p class="text-muted small mb-3">
+        Kelola semua media yang tersedia di pustaka. Media yang "Terverifikasi" akan muncul di daftar pilihan pengguna.
+    </p>
+    
+    <div id="bulkActionBar" class="alert alert-secondary d-none mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <span><span id="selectedCount">0</span> item dipilih</span>
+            <div>
+                <button id="bulkDeleteBtn" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash3-fill"></i> Hapus Item Terpilih
+                </button>
+                <button id="cancelSelectionBtn" class="btn btn-outline-secondary btn-sm ms-2">
+                    <i class="bi bi-x-circle"></i> Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" class="text-center" style="width: 5%;">
+                                <div class="form-check">
+                                    <input class="form-check-input select-all-checkbox" type="checkbox" id="selectAllMedia">
+                                    <label class="form-check-label" for="selectAllMedia"></label>
+                                </div>
+                            </th>
+                            <th scope="col">ID</th>
+                            <th scope="col" style="min-width: 200px;">Nama Tampilan</th>
+                            <th scope="col" class="text-center">Tipe</th>
+                            <th scope="col">Judul Asli</th>
+                            <th scope="col" class="text-center">Status</th>
+                            <th scope="col" class="text-center" style="min-width: 120px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if media_items %}
+                            {% for item in media_items %}
+                            <tr id="media-{{ item.id }}" class="media-row-item">
+                                <td class="text-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input media-checkbox" type="checkbox" id="media-check-{{ item.id }}" value="{{ item.id }}">
+                                        <label class="form-check-label" for="media-check-{{ item.id }}"></label>
+                                    </div>
+                                </td>
+                                <td>{{ item.id }}</td>
+                                <td class="text-truncate" style="max-width: 250px;" title="{{ item.display_name | e }}">
+                                    {{ item.display_name }}
+                                </td>
+                                <td class="text-center">
+                                    {% if item.media_type == 'audio' %}
+                                        <span class="badge bg-primary">Audio</span>
+                                    {% elif item.media_type == 'overlay_image' %}
+                                        <span class="badge bg-info text-dark">Gambar Overlay</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ item.media_type | title }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-truncate" style="max-width: 200px;" title="{{ item.title or '' }}">{{ item.title or '-' }}</td>
+                                <td class="text-center">
+                                    {% if item.is_verified %}
+                                        <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Terverifikasi</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Belum Diverifikasi</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('admin.media_form', media_id=item.id) }}" class="btn btn-sm btn-outline-warning" title="Edit Media">
+                                        <i class="bi bi-pencil-fill"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted p-4"><i class="bi bi-folder2-open fs-3 d-block mb-2"></i>Pustaka media kosong.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if pagination and pagination.pages > 1 %}
+        <div class="card-footer bg-light d-flex justify-content-center py-2">
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for('admin.manage_shared_media', page=pagination.prev_num) }}">«</a></li>
+                    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                            <li class="page-item {% if pagination.page == page_num %}active{% endif %}"><a class="page-link" href="{{ url_for('admin.manage_shared_media', page=page_num) }}">{{ page_num }}</a></li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for('admin.manage_shared_media', page=pagination.next_num) }}">»</a></li>
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+    <div class="mt-4">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary"><i class="bi bi-arrow-left-circle"></i> Kembali ke Panel Admin</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Bulk selection and deletion functionality
+    const selectAllCheckbox = document.getElementById('selectAllMedia');
+    const bulkActionBar = document.getElementById('bulkActionBar');
+    const selectedCountElement = document.getElementById('selectedCount');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const cancelSelectionBtn = document.getElementById('cancelSelectionBtn');
+    const mediaCheckboxes = document.querySelectorAll('.media-checkbox');
+    
+    // Function to update selected count and toggle action bar
+    function updateSelectedCount() {
+        const selectedCheckboxes = document.querySelectorAll('.media-checkbox:checked');
+        const count = selectedCheckboxes.length;
+        
+        selectedCountElement.textContent = count;
+        
+        if (count > 0) {
+            bulkActionBar.classList.remove('d-none');
+        } else {
+            bulkActionBar.classList.add('d-none');
+            selectAllCheckbox.checked = false;
+        }
+    }
+    
+    // Select all checkbox functionality
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', () => {
+            const isChecked = selectAllCheckbox.checked;
+            
+            mediaCheckboxes.forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+            
+            updateSelectedCount();
+        });
+    }
+    
+    // Individual checkbox change event
+    mediaCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            updateSelectedCount();
+            
+            // Update select all checkbox state
+            const allChecked = document.querySelectorAll('.media-checkbox:checked').length === mediaCheckboxes.length;
+            selectAllCheckbox.checked = allChecked;
+        });
+    });
+    
+    // Cancel selection button
+    if (cancelSelectionBtn) {
+        cancelSelectionBtn.addEventListener('click', () => {
+            mediaCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            selectAllCheckbox.checked = false;
+            updateSelectedCount();
+        });
+    }
+    
+    // Bulk delete functionality
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener('click', async () => {
+            const selectedIds = Array.from(document.querySelectorAll('.media-checkbox:checked')).map(cb => cb.value);
+            
+            if (selectedIds.length === 0) {
+                alert('Tidak ada item yang dipilih');
+                return;
+            }
+            
+            if (!confirm(`Anda yakin ingin menghapus ${selectedIds.length} media terpilih? Ini mungkin tidak dapat diurungkan.`)) {
+                return;
+            }
+            
+            bulkDeleteBtn.disabled = true;
+            bulkDeleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menghapus...';
+            
+            try {
+                // Endpoint untuk bulk delete perlu dibuat di backend
+                const bulkDeleteUrl = `/admin/media/bulk-delete`;
+                const response = await fetch(bulkDeleteUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ media_ids: selectedIds })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.status === 'success') {
+                    // Refresh halaman untuk menampilkan status terbaru
+                    window.location.reload();
+                } else {
+                    alert(result.message || 'Gagal menghapus media');
+                }
+            } catch (err) {
+                alert('Gagal menghapus media: Kesalahan jaringan');
+            } finally {
+                bulkDeleteBtn.disabled = false;
+                bulkDeleteBtn.innerHTML = '<i class="bi bi-trash3-fill"></i> Hapus Item Terpilih';
+            }
+        });
+    }
+</script>
+{% endblock %}

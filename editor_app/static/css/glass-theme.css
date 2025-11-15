@@ -1,0 +1,82 @@
+/* Glassmorphism Theme */
+
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.1);
+    --glass-border-color: rgba(255, 255, 255, 0.2);
+    --glass-blur: 10px;
+    --glass-border-radius: 1rem;
+}
+
+body {
+    background: #1a1a1a url('https://images.unsplash.com/photo-1519681393784-d120267933ba?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&ixlib=rb-1.2.1&auto=format&fit=crop&w=1770&q=80') no-repeat center center fixed;
+    background-size: cover;
+}
+
+.card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border-color);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border-radius: var(--glass-border-radius);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.card-header, .card-footer {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--glass-border-color);
+}
+
+.card-footer {
+    border-top: 1px solid var(--glass-border-color);
+    border-bottom: none;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    border-bottom: 3px solid transparent;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: transparent !important;
+    border-color: var(--bs-primary) !important;
+}
+
+.list-group-item {
+    background-color: transparent;
+    border-color: var(--glass-border-color);
+}
+
+.form-control, .form-select {
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border-color);
+    color: var(--bs-body-color);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: var(--bs-primary);
+    color: var(--bs-body-color);
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.btn-primary {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(var(--bs-primary-rgb), 0.3);
+}
+
+.btn-outline-secondary {
+    color: var(--bs-body-color);
+    border-color: var(--glass-border-color);
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--glass-bg);
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}

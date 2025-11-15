@@ -1,0 +1,55 @@
+# .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+pip-cache/
+
+# Instance Folder (berisi database lokal, log, dll)
+/instance/
+instance/
+
+# File Environment Variables
+.env*
+!/.env.example
+
+# File-file runtime dan log
+*.log
+*.log.*
+/logs/
+
+# IDE files
+.idea/
+.vscode/
+
+# Hasil Upload dan Proses
+# Folder-folder ini dibuat di luar package aplikasi
+/uploads/
+/processed/
+/shared_media/
+/temp_uploads_request/
+
+# Cache Model AI
+/model_cache/
+/.cache/
+*/.cache/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Temporary TTS repository
+temp_tts_repo/

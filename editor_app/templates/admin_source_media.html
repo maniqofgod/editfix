@@ -1,0 +1,225 @@
+{% extends 'layout.html' %} 
+{% block title %}Manajemen File Sumber Unggahan (Admin){% endblock %}
+
+{% block head_styles %}
+<style>
+    .table th, .table td { vertical-align: middle; font-size: 0.875rem; }
+    .table .badge { font-size: 0.75rem; padding: .3em .6em; }
+    .table .text-truncate { max-width: 180px; display: inline-block; }
+    .action-btn-group .btn, .action-btn-group form { margin-right: 0.25rem; }
+    .action-btn-group > *:last-child { margin-right: 0; }
+    .filter-form .form-label-sm { margin-bottom: 0.2rem; }
+</style>
+{% endblock %}
+
+{% block content_header %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-folder-symlink-fill text-info me-2"></i>Manajemen File Video Sumber</h1>
+    {% if pagination and pagination.total > 0 %}
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <span class="text-muted small me-3 align-self-center">Total: {{ pagination.total }} item</span>
+        <a href="{{ url_for('admin.admin_source_media', page=request.args.get('page', 1), **current_filters) }}" class="btn btn-sm btn-outline-secondary" title="Refresh Halaman"><i class="bi bi-arrow-repeat"></i> Refresh</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <p class="text-muted small mb-3">Halaman ini menampilkan semua file video sumber yang telah diunggah oleh pengguna.</p>
+    
+    <div id="bulkActionBar" class="alert alert-secondary d-none mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <span><span id="selectedCount">0</span> item dipilih</span>
+            <div>
+                <button id="bulkDeleteBtn" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash3-fill"></i> Hapus Item Terpilih
+                </button>
+                <button id="cancelSelectionBtn" class="btn btn-outline-secondary btn-sm ms-2">
+                    <i class="bi bi-x-circle"></i> Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('admin.admin_source_media') }}" class="row g-2 align-items-end mb-3 p-3 bg-light-subtle border rounded filter-form">
+        <div class="col-md-3"><label for="filter_filename" class="form-label form-label-sm">Cari Nama File:</label><input type="text" name="filename" id="filter_filename" class="form-control form-control-sm" value="{{ current_filters.filename or '' }}"></div>
+        <div class="col-md-3"><label for="filter_user_id" class="form-label form-label-sm">Pengguna:</label><select name="user_id" id="filter_user_id" class="form-select form-select-sm"><option value="">-- Semua Pengguna --</option>{% for user_opt in users_for_filter %}<option value="{{ user_opt.id }}" {% if current_filters.user_id == user_opt.id %}selected{% endif %}>{{ user_opt.username }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label for="filter_status" class="form-label form-label-sm">Status File:</label><select name="status" id="filter_status" class="form-select form-select-sm"><option value="">-- Semua Status --</option><option value="uploaded" {% if current_filters.status == 'uploaded' %}selected{% endif %}>Uploaded</option><option value="queued" {% if current_filters.status == 'queued' %}selected{% endif %}>Queued</option><option value="processing" {% if current_filters.status == 'processing' %}selected{% endif %}>Processing</option><option value="success" {% if current_filters.status == 'success' %}selected{% endif %}>Success</option><option value="failed_processing" {% if current_filters.status == 'failed_processing' %}selected{% endif %}>Failed Processing</option><option value="failed_file_missing" {% if current_filters.status == 'failed_file_missing' %}selected{% endif %}>File Missing</option><option value="failed_to_queue" {% if current_filters.status == 'failed_to_queue' %}selected{% endif %}>Failed to Queue</option></select></div>
+        <div class="col-md-auto"><button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel-fill"></i> Filter</button><a href="{{ url_for('admin.admin_source_media') }}" class="btn btn-secondary btn-sm"><i class="bi bi-x-circle"></i> Reset</a></div>
+    </form>
+
+    <div class="card shadow-sm"><div class="card-body p-0"><div class="table-responsive"><table class="table table-striped table-hover mb-0 align-middle">
+        <thead class="table-light"><tr>
+            <th class="text-center" style="width: 5%;">
+                <div class="form-check">
+                    <input class="form-check-input select-all-checkbox" type="checkbox" id="selectAllSource">
+                    <label class="form-check-label" for="selectAllSource"></label>
+                </div>
+            </th>
+            <th class="text-center">ID</th><th>Pengunggah</th><th>File Asli</th><th>File Server</th><th class="text-center">Status</th><th>Tgl. Unggah</th><th>Pesan Error</th><th class="text-center">Aksi</th></tr></thead>
+        <tbody>
+            {% if source_items %}
+                {% for item_smi in source_items %}
+                <tr id="source-{{ item_smi.id }}" class="source-row-item {{ 'table-danger' if not item_smi.file_exists_on_server and item_smi.server_path else '' }}">
+                    <td class="text-center">
+                        <div class="form-check">
+                            <input class="form-check-input source-checkbox" type="checkbox" id="source-check-{{ item_smi.id }}" value="{{ item_smi.id }}"
+                                   {% if item_smi.status in ['processing', 'queued'] %}disabled{% endif %}>
+                            <label class="form-check-label" for="source-check-{{ item_smi.id }}"></label>
+                        </div>
+                    </td>
+                    <td class="text-center">{{ item_smi.id }}</td>
+                    <td>{% if item_smi.uploader %}<a href="{{ url_for('admin.edit_user', user_id=item_smi.uploader.id) }}">{{ item_smi.uploader.username | e }}</a>{% else %}<span class="text-muted fst-italic">N/A</span>{% endif %}</td>
+                    <td class="text-truncate" title="{{ item_smi.original_filename | e }}">{{ item_smi.original_filename | e }}</td>
+                    <td><small class="text-truncate" title="{{ item_smi.server_path or 'N/A' }}">{{ item_smi.server_filename or '(N/A)' }} {% if item_smi.file_exists_on_server %}<i class="bi bi-check-circle-fill text-success ms-1" title="File fisik ada"></i>{% elif item_smi.server_path %}<i class="bi bi-exclamation-triangle-fill text-danger ms-1" title="PERHATIAN: File fisik TIDAK ADA!"></i>{% endif %}</small></td>
+                    <td class="text-center text-nowrap">
+                        {% set s=item_smi.status%}{%set c='secondary'%}{%set i='bi-question-circle'%}{%if s=='success'%}{%set c='success'%}{%set i='bi-check-circle'%}{%elif s.startswith('failed')%}{%set c='danger'%}{%set i='bi-x-octagon'%}{%elif s=='processing'%}{%set c='primary'%}{%set i='bi-gear spin-icon'%}{%elif s=='queued'%}{%set c='info text-dark'%}{%set i='bi-pause-circle'%}{%elif s=='uploaded'%}{%set c='warning text-dark'%}{%set i='bi-cloud-arrow-up'%}{%endif%}
+                        <span class="badge bg-{{c}}"><i class="bi {{i}} me-1"></i>{{ s | replace('_', ' ') | title }}</span>
+                    </td>
+                    <td><small title="{{ item_smi.created_at }} UTC">{{ item_smi.created_at.strftime('%d %b %y, %H:%M') }}</small></td>
+                    <td><small class="text-danger text-truncate" title="{{ item_smi.error_message or '' }}">{{ item_smi.error_message | truncate(35) if item_smi.error_message else '-' }}</small></td>
+                    <td class="text-center"><div class="btn-group btn-group-sm action-btn-group">
+                        {% if (item_smi.status.startswith('failed')) and item_smi.file_exists_on_server %}
+                        <form method="POST" action="{{ url_for('admin.retry_failed_smi_admin', item_id=item_smi.id) }}" class="d-inline" onsubmit="return confirm('Coba ulang proses untuk file ini?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-success" title="Retry"><i class="bi bi-arrow-clockwise"></i></button>
+                        </form>
+                        {% endif %}
+                        
+                        {# [PENAMBAHAN BARU] Tombol dan Form Hapus #}
+                        {% if item_smi.status not in ['processing', 'queued'] %}
+                        <form method="POST" action="{{ url_for('admin.delete_source_media_item_admin', item_id=item_smi.id) }}" class="d-inline" onsubmit="return confirm('PERHATIAN: Ini akan menghapus file sumber \'{{ item_smi.original_filename | e }}\' dan catatannya. Lanjutkan?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger" title="Hapus File dan Catatan Ini"><i class="bi bi-trash-fill"></i></button>
+                        </form>
+                        {% endif %}
+                    </div></td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted p-4"><i class="bi bi-folder2-open fs-3 d-block mb-2"></i>Tidak ada file sumber yang cocok.</td></tr>
+            {% endif %}
+        </tbody>
+    </table></div></div>
+        {% if pagination and pagination.pages > 1 %}
+        <div class="card-footer bg-light d-flex justify-content-center py-2"><nav><ul class="pagination pagination-sm mb-0">
+            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for('admin.admin_source_media', page=pagination.prev_num, **current_filters) }}">«</a></li>
+            {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}{% if p %}<li class="page-item {% if pagination.page == p %}active{% endif %}"><a class="page-link" href="{{ url_for('admin.admin_source_media', page=p, **current_filters) }}">{{p}}</a></li>{% else %}<li class="page-item disabled"><span class="page-link">...</span></li>{% endif %}{% endfor %}
+            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for('admin.admin_source_media', page=pagination.next_num, **current_filters) }}">»</a></li>
+        </ul></nav></div>
+        {% endif %}
+    </div>
+    <div class="mt-4"><a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary"><i class="bi bi-arrow-left-circle"></i> Kembali ke Dashboard</a></div>
+</div>
+
+{% block scripts %}
+<script>
+    // Bulk selection and deletion functionality
+    const selectAllCheckbox = document.getElementById('selectAllSource');
+    const bulkActionBar = document.getElementById('bulkActionBar');
+    const selectedCountElement = document.getElementById('selectedCount');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const cancelSelectionBtn = document.getElementById('cancelSelectionBtn');
+    const sourceCheckboxes = document.querySelectorAll('.source-checkbox:not([disabled])');
+    
+    // Function to update selected count and toggle action bar
+    function updateSelectedCount() {
+        const selectedCheckboxes = document.querySelectorAll('.source-checkbox:checked');
+        const count = selectedCheckboxes.length;
+        
+        selectedCountElement.textContent = count;
+        
+        if (count > 0) {
+            bulkActionBar.classList.remove('d-none');
+        } else {
+            bulkActionBar.classList.add('d-none');
+            selectAllCheckbox.checked = false;
+        }
+    }
+    
+    // Select all checkbox functionality
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', () => {
+            const isChecked = selectAllCheckbox.checked;
+            
+            sourceCheckboxes.forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+            
+            updateSelectedCount();
+        });
+    }
+    
+    // Individual checkbox change event
+    sourceCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            updateSelectedCount();
+            
+            // Update select all checkbox state
+            const allEnabled = document.querySelectorAll('.source-checkbox:not([disabled])').length;
+            const allChecked = document.querySelectorAll('.source-checkbox:checked').length;
+            selectAllCheckbox.checked = allChecked === allEnabled;
+        });
+    });
+    
+    // Cancel selection button
+    if (cancelSelectionBtn) {
+        cancelSelectionBtn.addEventListener('click', () => {
+            sourceCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            selectAllCheckbox.checked = false;
+            updateSelectedCount();
+        });
+    }
+    
+    // Bulk delete functionality
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener('click', async () => {
+            const selectedIds = Array.from(document.querySelectorAll('.source-checkbox:checked')).map(cb => cb.value);
+            
+            if (selectedIds.length === 0) {
+                alert('Tidak ada item yang dipilih');
+                return;
+            }
+            
+            if (!confirm(`PERHATIAN: Ini akan menghapus ${selectedIds.length} file sumber terpilih dan catatannya. Lanjutkan?`)) {
+                return;
+            }
+            
+            bulkDeleteBtn.disabled = true;
+            bulkDeleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menghapus...';
+            
+            try {
+                // Endpoint untuk bulk delete perlu dibuat di backend
+                const bulkDeleteUrl = `/admin/source-media/bulk-delete`;
+                const response = await fetch(bulkDeleteUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ item_ids: selectedIds })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.status === 'success') {
+                    // Refresh halaman untuk menampilkan status terbaru
+                    window.location.reload();
+                } else {
+                    alert(result.message || 'Gagal menghapus file sumber');
+                }
+            } catch (err) {
+                alert('Gagal menghapus file sumber: Kesalahan jaringan');
+            } finally {
+                bulkDeleteBtn.disabled = false;
+                bulkDeleteBtn.innerHTML = '<i class="bi bi-trash3-fill"></i> Hapus Item Terpilih';
+            }
+        });
+    }
+</script>
+{% endblock %}
+{% endblock %}

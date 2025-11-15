@@ -1,0 +1,350 @@
+<!-- editor_app/templates/partials/_tab_visuals.html -->
+<h5><i class="bi bi-aspect-ratio-fill me-2 text-primary"></i>Layout Video</h5>
+<div class="row gx-3">
+    <div class="col-md-6 mb-3">
+        <label class="form-label-sm">Template Layout:</label>
+        <select class="form-select form-select-sm" name="video_layout" id="video_layout_select">
+            <option value="original" selected>Asli (Tidak diubah)</option>
+            <option value="blur_9_16">Vertikal 9:16 (Latar Blur)</option>
+            <option value="blur_1_1">Kotak 1:1 (Latar Blur)</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3" id="layout-title-container">
+        <label class="form-label-sm">Judul di Atas Video (opsional):</label>
+        <textarea class="form-control form-control-sm" name="layout_title" maxlength="300" rows="3" placeholder="Masukkan judul video yang akan muncul di atas (opsional)"></textarea>
+    </div>
+</div>
+
+
+<div class="row gx-3" id="title-font-container">
+    <div class="col-md-7 mb-3">
+        <label for="title-font-family-select" class="form-label-sm">Font Judul:</label>
+        <select class="form-select form-select-sm" name="title_font_family" id="title-font-family-select">
+            <option value="Arial" selected>Memuat...</option>
+        </select>
+    </div>
+    <div class="col-md-5 mb-3">
+        <label for="title_color_hex" class="form-label-sm">Warna Teks Judul:</label>
+        <div class="input-group input-group-sm">
+            <input type="color" class="form-control form-control-color form-control-sm" name="title_color" value="#FFFFFF">
+            <input type="text" class="form-control form-control-sm" name="title_color_hex" id="title_color_hex" value="#FFFFFF" maxlength="7">
+        </div>
+    </div>
+</div>
+<hr class="my-3">
+<div class="d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-gem me-2 text-primary"></i>Pengaturan Watermark</h5>
+    <div class="d-flex align-items-center">
+        <button type="button" class="btn btn-sm btn-outline-success me-2" id="save-watermark-preset-btn"><i class="bi bi-save"></i> Simpan Watermark</button>
+        <select class="form-select form-select-sm me-1" id="watermark-preset-select" style="width: auto;">
+            <option value="">Muat Preset Watermark...</option>
+            {% for preset in watermark_presets %}
+            <option value="{{ preset.id }}">{{ preset.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="button" class="btn btn-sm btn-outline-danger" id="delete-watermark-preset-btn" disabled><i class="bi bi-trash"></i></button>
+    </div>
+</div>
+<div class="row gx-3 mt-3">
+    <div class="col-md-6 mb-3">
+        <label class="form-label-sm">Tipe Watermark:</label>
+        <select class="form-select form-select-sm" name="watermark_type" id="watermark_type_select">
+            <option value="none" selected>Tidak Ada</option>
+            <option value="text">Teks</option>
+            <option value="image">Gambar</option>
+        </select>
+    </div>
+</div>
+
+<!-- Opsi untuk Watermark Teks -->
+<div id="watermark-text-options" class="conditional-option">
+    <div class="row gx-3">
+        <div class="col-12 mb-3">
+            <label class="form-label-sm">Teks Watermark:</label>
+            <input type="text" class="form-control form-control-sm" name="watermark_text" maxlength="100">
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Tipe Efek:</label>
+            <select class="form-select form-select-sm" name="watermark_effect_type">
+                <option value="static" selected>Statis</option>
+                <option value="scroll">Teks Berjalan</option>
+                <option value="random">Posisi Acak</option>
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <!-- Opsi ini hanya untuk efek statis -->
+            <div id="watermark-static-options" class="conditional-option">
+                <label class="form-label-sm">Posisi Watermark:</label>
+                <select class="form-select form-select-sm" name="watermark_position">
+                    <option value="top_right" selected>Kanan Atas</option>
+                    <option value="top_left">Kiri Atas</option>
+                    <option value="top_center">Tengah Atas</option>
+                    <option value="bottom_right">Kanan Bawah</option>
+                    <option value="bottom_left">Kiri Bawah</option>
+                    <option value="bottom_center">Tengah Bawah</option>
+                    <option value="center">Tengah</option>
+                    <option value="center_left">Tengah Kiri</option>
+                    <option value="center_right">Tengah Kanan</option>
+                </select>
+            </div>
+            <!-- Opsi ini hanya untuk efek scroll -->
+            <div id="watermark-scroll-options" class="conditional-option">
+                <div class="mb-2">
+                    <label class="form-label-sm">Durasi Satu Putaran: <span class="watermark-scroll-duration-value">15</span> detik</label>
+                    <input type="range" class="form-range" name="watermark_scroll_duration" value="15" min="5" max="45" step="1">
+                </div>
+                <div>
+                    <label class="form-label-sm">Posisi Vertikal: <span class="watermark-scroll-y-position-value">10</span>% dari atas</label>
+                    <input type="range" class="form-range" name="watermark_scroll_y_position" value="10" min="0" max="95" step="1">
+                </div>
+            </div>
+            <!-- Opsi ini hanya untuk efek random -->
+            <div id="watermark-random-options" class="conditional-option">
+                <label class="form-label-sm">Interval Pindah Posisi: <span class="watermark-random-interval-value">5</span> detik</label>
+                <input type="range" class="form-range" name="watermark_random_interval" value="5" min="1" max="30" step="1">
+            </div>
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-7 mb-3">
+            <label for="watermark-font-family-select" class="form-label-sm">Font Family:</label>
+            <select class="form-select form-select-sm" name="watermark_font_family" id="watermark-font-family-select">
+                <option value="Arial" selected>Memuat...</option>
+            </select>
+            <div id="watermark-font-preview" class="mt-2"></div>
+        </div>
+        <div class="col-md-5 mb-3">
+            <label for="watermark_color_hex" class="form-label-sm">Warna Teks:</label>
+            <div class="input-group input-group-sm">
+                <input type="color" class="form-control form-control-color form-control-sm" name="watermark_color" value="#FFFFFF">
+                <input type="text" class="form-control form-control-sm" name="watermark_color_hex" id="watermark_color_hex" value="#FFFFFF" maxlength="7">
+            </div>
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Ukuran Font:</label>
+            <input type="number" class="form-control form-control-sm" name="watermark_font_size" value="20" min="8" max="100">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="watermark_opacity" class="form-label-sm">Opasitas: <span class="watermark-opacity-value">70%</span></label>
+            <input type="range" class="form-range" min="0" max="100" step="1" name="watermark_opacity" value="70">
+        </div>
+    </div>
+</div>
+
+<!-- Opsi untuk Watermark Gambar -->
+<div id="watermark-image-options" class="conditional-option">
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Pilih dari Pustaka:</label>
+            <select class="form-select form-select-sm" name="watermark_image_id">
+                <option value="" selected>-- Pilih dari Pustaka --</option>
+                {# Opsi akan diisi oleh JS jika ada #}
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">...atau Unggah File Baru:</label>
+            <input type="file" class="form-control form-control-sm" name="watermark_image_upload" accept="image/png,image/jpeg,image/webp">
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Posisi Watermark:</label>
+            <select class="form-select form-select-sm" name="watermark_image_position">
+                <option value="top_right" selected>Kanan Atas</option>
+                <option value="top_left">Kiri Atas</option>
+                <option value="top_center">Tengah Atas</option>
+                <option value="bottom_right">Kanan Bawah</option>
+                <option value="bottom_left">Kiri Bawah</option>
+                <option value="bottom_center">Tengah Bawah</option>
+                <option value="center">Tengah</option>
+                <option value="center_left">Tengah Kiri</option>
+                <option value="center_right">Tengah Kanan</option>
+            </select>
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Ukuran Watermark (% dari lebar video):</label>
+            <input type="number" class="form-control form-control-sm" name="watermark_image_size" value="15" min="1" max="100">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="watermark_image_opacity" class="form-label-sm">Opasitas: <span class="watermark-image-opacity-value">70%</span></label>
+            <input type="range" class="form-range" min="0" max="100" step="1" name="watermark_image_opacity" value="70">
+        </div>
+    </div>
+</div>
+
+<hr class="my-3">
+<div class="d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-film me-2 text-primary"></i>Efek Video</h5>
+</div>
+<div class="form-check form-switch mb-3">
+    <input class="form-check-input" type="checkbox" role="switch" id="video_effects_enabled" name="video_effects_enabled">
+    <label class="form-check-label" for="video_effects_enabled">Aktifkan Efek Video</label>
+</div>
+
+<div id="video-effects-options" class="conditional-option">
+    <!-- Filter Video -->
+    <div class="row gx-3 mb-3">
+        <div class="col-md-8">
+            <label class="form-label-sm">Filter Video:</label>
+            <select class="form-select form-select-sm" name="video_filter" id="video_filter_select">
+                <option value="none" selected>Tidak Ada</option>
+                <option value="grayscale">Hitam Putih</option>
+                <option value="sepia">Sepia</option>
+                <option value="invert">Balik Warna</option>
+                <option value="blur">Blur</option>
+                <option value="brightness">Kecerahan</option>
+                <option value="cyberpunk">Cyberpunk</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label-sm">Intensitas (%):</label>
+            <input type="number" class="form-control form-control-sm" name="video_filter_intensity" id="video_filter_intensity" value="100" min="1" max="200" step="1">
+        </div>
+    </div>
+</div>
+
+<hr class="my-3">
+<h5><i class="bi bi-chat-square-text-fill me-2 text-primary"></i>Autocaption (Subtitle Otomatis)</h5>
+<div class="form-check form-switch mb-3">
+    <input class="form-check-input" type="checkbox" role="switch" id="autocaption_enabled" name="autocaption_enabled">
+    <label class="form-check-label" for="autocaption_enabled">Aktifkan Subtitle Otomatis</label>
+</div>
+
+<div id="autocaption-options" class="conditional-option">
+    <div class="row gx-3">
+        <div class="col-md-12 mb-3">
+            <label class="form-label-sm">Sumber Audio untuk Subtitle:</label>
+            <div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="autocaption_source" id="caption_source_original" value="original" checked>
+                    <label class="form-check-label" for="caption_source_original">Audio Asli Video</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="autocaption_source" id="caption_source_processed" value="processed">
+                    <label class="form-check-label" for="caption_source_processed">Audio Hasil Proses (TTS/BGM)</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-7 mb-3">
+            <label for="caption-font-family-select" class="form-label-sm">Font Subtitle:</label>
+            <select class="form-select form-select-sm" name="caption_font_family" id="caption-font-family-select">
+                <option value="Arial" selected>Memuat...</option>
+            </select>
+            <div id="caption-font-preview" class="mt-2"></div>
+        </div>
+        <div class="col-md-5 mb-3">
+            <label for="caption_color_hex" class="form-label-sm">Warna Teks Subtitle:</label>
+            <div class="input-group input-group-sm">
+                <input type="color" class="form-control form-control-color form-control-sm" name="caption_color" value="#FFFFFF">
+                <input type="text" class="form-control form-control-sm" name="caption_color_hex" id="caption_color_hex" value="#FFFFFF" maxlength="7">
+            </div>
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Ukuran Font:</label>
+            <input type="number" class="form-control form-control-sm" name="caption_font_size" value="24" min="8" max="100">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Posisi Teks:</label>
+            <select class="form-select form-select-sm" name="caption_position">
+                <option value="bottom_left">Kiri Bawah</option>
+                <option value="bottom" selected>Tengah Bawah</option>
+                <option value="bottom_right">Kanan Bawah</option>
+                <option value="middle_left">Kiri Tengah</option>
+                <option value="center">Tengah</option>
+                <option value="middle_right">Kanan Tengah</option>
+                <option value="top_left">Kiri Atas</option>
+                <option value="top">Tengah Atas</option>
+                <option value="top_right">Kanan Atas</option>
+            </select>
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Gaya Tampilan:</label>
+            <select class="form-select form-select-sm" name="caption_words_per_group">
+                <option value="1" selected>1 Kata (Karaoke)</option>
+                <option value="2">2 Kata</option>
+                <option value="3">3 Kata</option>
+                <option value="4">4 Kata</option>
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label-sm">Efek Teks:</label>
+            <select class="form-select form-select-sm" name="caption_effect" id="caption-effect-select">
+                <option value="none" selected>Tidak Ada (Hanya Teks)</option>
+                <option value="outline">Garis Tepi Hitam</option>
+                <option value="highlight">Latar Belakang (Highlight)</option>
+            </select>
+        </div>
+    </div>
+    <div id="caption-highlight-options" class="row gx-3 conditional-option">
+        <div class="col-md-5 mb-3">
+            <label for="caption_highlight_color_hex" class="form-label-sm">Warna Latar (Highlight):</label>
+            <div class="input-group input-group-sm">
+                <input type="color" class="form-control form-control-color form-control-sm" name="caption_highlight_color" value="#FFFF00">
+                <input type="text" class="form-control form-control-sm" name="caption_highlight_color_hex" id="caption_highlight_color_hex" value="#FFFF00" maxlength="7">
+            </div>
+        </div>
+    </div>
+    <div id="caption-outline-options" class="row gx-3 conditional-option">
+        <div class="col-md-4 mb-3">
+            <label class="form-label-sm">Tebal Garis Tepi:</label>
+            <input type="number" class="form-control form-control-sm" name="caption_outline_width" value="2" min="0" max="10">
+        </div>
+        <div class="col-md-5 mb-3">
+            <label for="caption_outline_color_hex" class="form-label-sm">Warna Garis Tepi:</label>
+            <div class="input-group input-group-sm">
+                <input type="color" class="form-control form-control-color form-control-sm" name="caption_outline_color" value="#000000">
+                <input type="text" class="form-control form-control-sm" name="caption_outline_color_hex" id="caption_outline_color_hex" value="#000000" maxlength="7">
+            </div>
+        </div>
+    </div>
+     <div id="caption-shadow-options" class="row gx-3 conditional-option">
+        <div class="col-md-4 mb-3">
+            <label class="form-label-sm">Jarak Bayangan:</label>
+            <input type="number" class="form-control form-control-sm" name="caption_shadow_distance" value="2" min="0" max="10">
+        </div>
+        <div class="col-md-5 mb-3">
+            <label for="caption_shadow_color_hex" class="form-label-sm">Warna Bayangan:</label>
+            <div class="input-group input-group-sm">
+                <input type="color" class="form-control form-control-color form-control-sm" name="caption_shadow_color" value="#000000">
+                <input type="text" class="form-control form-control-sm" name="caption_shadow_color_hex" id="caption_shadow_color_hex" value="#000000" maxlength="7">
+            </div>
+        </div>
+    </div>
+    <div class="row gx-3">
+        <div class="col-md-6 mb-3">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="auto_translate_enabled" name="auto_translate_enabled">
+                <label class="form-check-label" for="auto_translate_enabled">Aktifkan Terjemahan Otomatis</label>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3" id="target-language-container">
+            <label class="form-label-sm">Bahasa Terjemahan:</label>
+            <select class="form-select form-select-sm" name="target_language" id="target_language_select">
+                <option value="id" selected>Bahasa Indonesia</option>
+                <option value="en">English</option>
+                <option value="es">Español (Spanish)</option>
+                <option value="fr">Français (French)</option>
+                <option value="de">Deutsch (German)</option>
+                <option value="ja">日本語 (Japanese)</option>
+                <option value="ko">한국어 (Korean)</option>
+                <option value="zh">中文 (Chinese)</option>
+                <option value="ar">العربية (Arabic)</option>
+                <option value="pt">Português (Portuguese)</option>
+                <option value="ru">Русский (Russian)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,338 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin - Cek API Gemini{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.manage_api_keys') }}">API Keys</a></li>
+                    <li class="breadcrumb-item active">Cek Gemini API</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Cek Status API Gemini</h2>
+                <div>
+                    <button class="btn btn-primary" onclick="refreshValidation()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh
+                    </button>
+                    <a href="{{ url_for('admin.manage_api_keys') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Kembali ke API Keys
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Health Check Card -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heartbeat me-2"></i>Quick Health Check
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Status Kesehatan API</h6>
+                                    <p class="text-muted mb-0">{{ health_result.message }}</p>
+                                </div>
+                                <div class="ms-3">
+                                    {% if health_result.healthy %}
+                                        <span class="badge bg-success fs-6">
+                                            <i class="fas fa-check-circle me-1"></i>Sehat
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger fs-6">
+                                            <i class="fas fa-times-circle me-1"></i>Tidak Sehat
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-end">
+                                <small class="text-muted">Last checked: {{ now.strftime('%H:%M:%S') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comprehensive Validation Results -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-search me-2"></i>Comprehensive Validation Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Overall Status -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="alert {% if validation_result.status == 'success' %}alert-success{% elif validation_result.status == 'failed' %}alert-danger{% else %}alert-warning{% endif %}">
+                                <h6 class="alert-heading">
+                                    <i class="fas fa-info-circle me-2"></i>Overall Status: {{ validation_result.status.upper() }}
+                                </h6>
+                                {% if validation_result.error_details %}
+                                    <p class="mb-0">{{ validation_result.error_details }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Checks -->
+                    <div class="row">
+                        <!-- API Key Status -->
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <div class="mb-3">
+                                        {% if validation_result.api_key_configured %}
+                                            <i class="fas fa-key text-success fa-3x"></i>
+                                        {% else %}
+                                            <i class="fas fa-key text-danger fa-3x"></i>
+                                        {% endif %}
+                                    </div>
+                                    <h6>API Key Configuration</h6>
+                                    {% if validation_result.api_key_configured %}
+                                        <span class="badge bg-success">✓ Dikonfigurasi</span>
+                                        <p class="text-muted small mt-2">API key Gemini tersedia di database</p>
+                                    {% else %}
+                                        <span class="badge bg-danger">✗ Tidak Dikonfigurasi</span>
+                                        <p class="text-muted small mt-2">
+                                            <a href="{{ url_for('admin.manage_api_keys') }}" class="btn btn-sm btn-outline-primary">
+                                                Tambah API Key
+                                            </a>
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- API Connectivity -->
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <div class="mb-3">
+                                        {% if validation_result.api_reachable %}
+                                            <i class="fas fa-wifi text-success fa-3x"></i>
+                                        {% else %}
+                                            <i class="fas fa-wifi text-danger fa-3x"></i>
+                                        {% endif %}
+                                    </div>
+                                    <h6>API Connectivity</h6>
+                                    {% if validation_result.api_reachable %}
+                                        <span class="badge bg-success">✓ Terhubung</span>
+                                        <p class="text-muted small mt-2">Berhasil terhubung ke Gemini API</p>
+                                    {% else %}
+                                        <span class="badge bg-danger">✗ Tidak Terhubung</span>
+                                        <p class="text-muted small mt-2">Gagal terhubung ke Gemini API</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Model Availability -->
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <div class="mb-3">
+                                        {% if validation_result.model_available %}
+                                            <i class="fas fa-robot text-success fa-3x"></i>
+                                        {% else %}
+                                            <i class="fas fa-robot text-warning fa-3x"></i>
+                                        {% endif %}
+                                    </div>
+                                    <h6>Model Availability</h6>
+                                    {% if validation_result.model_available %}
+                                        <span class="badge bg-success">✓ Tersedia</span>
+                                        <p class="text-muted small mt-2">Model Gemini tersedia untuk digunakan</p>
+                                    {% else %}
+                                        <span class="badge bg-warning">⚠ Terbatas</span>
+                                        <p class="text-muted small mt-2">Model Gemini terbatas atau tidak tersedia</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quota Status -->
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <div class="mb-3">
+                                        {% if validation_result.quota_ok %}
+                                            <i class="fas fa-chart-line text-success fa-3x"></i>
+                                        {% else %}
+                                            <i class="fas fa-exclamation-triangle text-warning fa-3x"></i>
+                                        {% endif %}
+                                    </div>
+                                    <h6>Quota Status</h6>
+                                    {% if validation_result.quota_ok %}
+                                        <span class="badge bg-success">✓ OK</span>
+                                        <p class="text-muted small mt-2">Quota API mencukupi</p>
+                                    {% else %}
+                                        <span class="badge bg-warning">⚠ Periksa</span>
+                                        <p class="text-muted small mt-2">Quota API mungkin terbatas</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Available Models -->
+                    {% if validation_result.available_models %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-list me-2"></i>Available Models ({{ validation_result.available_models|length }})
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        {% for model in validation_result.available_models[:12] %}
+                                        <div class="col-md-4 mb-2">
+                                            <code class="d-block">{{ model }}</code>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% if validation_result.available_models|length > 12 %}
+                                    <div class="text-center mt-3">
+                                        <small class="text-muted">... dan {{ validation_result.available_models|length - 12 }} model lainnya</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Troubleshooting Guide -->
+                    {% if validation_result.status != 'success' %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card border-warning">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-lightbulb me-2"></i>Troubleshooting Guide
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Masalah Umum:</h6>
+                                            <ul class="list-unstyled">
+                                                <li><i class="fas fa-times text-danger me-2"></i>API Key tidak dikonfigurasi</li>
+                                                <li><i class="fas fa-times text-danger me-2"></i>Model Gemini Pro tidak tersedia</li>
+                                                <li><i class="fas fa-times text-danger me-2"></i>Quota API habis</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Solusi:</h6>
+                                            <ul class="list-unstyled">
+                                                <li><i class="fas fa-check text-success me-2"></i>Tambah API key di halaman API Keys</li>
+                                                <li><i class="fas fa-check text-success me-2"></i>Upgrade ke Google Cloud paid plan</li>
+                                                <li><i class="fas fa-check text-success me-2"></i>Periksa quota di Google Cloud Console</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function refreshValidation() {
+    // Show loading state
+    const button = document.querySelector('button[onclick="refreshValidation()"]');
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Refreshing...';
+    button.disabled = true;
+
+    // Make AJAX request to refresh validation
+    fetch('{{ url_for("admin.api_gemini_check") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Refresh the page to show new results
+            location.reload();
+        } else {
+            alert('Error refreshing validation: ' + data.error);
+            // Restore button
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+    })
+    .catch(error => {
+        alert('Error: ' + error);
+        // Restore button
+        button.innerHTML = originalText;
+        button.disabled = false;
+    });
+}
+
+// Auto refresh every 30 seconds if page is visible
+let refreshInterval;
+
+function startAutoRefresh() {
+    refreshInterval = setInterval(() => {
+        if (!document.hidden) {
+            refreshValidation();
+        }
+    }, 30000); // 30 seconds
+}
+
+function stopAutoRefresh() {
+    if (refreshInterval) {
+        clearInterval(refreshInterval);
+    }
+}
+
+// Handle page visibility change
+document.addEventListener('DOMContentLoaded', function() {
+    startAutoRefresh();
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            stopAutoRefresh();
+        } else {
+            startAutoRefresh();
+        }
+    });
+});
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', stopAutoRefresh);
+</script>
+{% endblock %}

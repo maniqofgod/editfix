@@ -1,0 +1,137 @@
+<!-- editor_app/templates/partials/_tab_tts.html -->
+<h5><i class="bi bi-robot me-2 text-primary"></i>Buat Audio dari Teks (Text-to-Speech)</h5>
+<p class="small text-muted">
+    Gunakan fitur ini untuk mengubah skrip teks menjadi narasi suara (voiceover) menggunakan teknologi AI dari Google.
+    Audio yang dihasilkan akan secara otomatis ditambahkan ke Pustaka Media Anda dan dapat dipilih di tab "Audio".
+</p>
+<hr>
+
+<template id="tts-input-template">
+    <div class="tts-input-group mb-2">
+        <div class="input-group">
+            <textarea class="form-control tts-text-input" rows="4" maxlength="1000" placeholder="Masukkan teks di sini..."></textarea>
+            <button class="btn btn-outline-danger remove-tts-textbox-button" type="button" title="Hapus Kolom Teks Ini">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+        <div class="form-text text-end tts-char-counter">0 / 1000</div>
+    </div>
+</template>
+
+<div class="row">
+    <!-- Kolom Kiri: Generator TTS Utama -->
+    <div class="col-lg-7">
+        <div id="tts-feature-panel">
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label for="tts-language-select" class="form-label">1. Pilih Bahasa</label>
+                    <select class="form-select" id="tts-language-select" disabled>
+                        <option value="">Memuat bahasa...</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="tts-voice-select" class="form-label">2. Pilih Suara</label>
+                    <div class="input-group">
+                        <select class="form-select" id="tts-voice-select" name="tts_voice_name" disabled>
+                            <option value="">Pilih bahasa dulu...</option>
+                        </select>
+                        <button class="btn btn-outline-secondary" type="button" id="tts-preview-voice-button" disabled title="Preview Suara">
+                            <i class="bi bi-play-circle-fill"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">3. Masukkan atau Buat Skrip</label>
+                <div id="tts-text-inputs-container">
+                    <!-- Textarea dinamis akan ditambahkan di sini oleh JS -->
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <button class="btn btn-sm btn-outline-secondary" type="button" id="add-tts-textbox-button">
+                        <i class="bi bi-plus-circle"></i> Tambah Kolom Teks
+                    </button>
+                    <div id="tts-total-char-counter" class="form-text">Total Karakter: 0</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-primary" type="button" id="tts-generate-button" disabled>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" id="tts-loading-spinner"></span>
+                    <i class="bi bi-mic-fill me-1"></i>
+                    <span>4. Buat File Audio</span>
+                </button>
+                <div id="tts-status-message" class="ms-3 small"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kolom Kanan: Asisten AI -->
+    <div class="col-lg-5 border-start mt-4 mt-lg-0 pt-4 pt-lg-0">
+        <h5><i class="bi bi-stars text-primary me-2"></i>Asisten Skrip AI</h5>
+        
+        <!-- Analisis Video -->
+        <div class="mb-4">
+            <label for="video-analysis-select" class="form-label">Analisis Video untuk Ide Skrip</label>
+            <div class="input-group">
+                <select class="form-select" id="video-analysis-select">
+                    <option value="">Pilih video sumber...</option>
+                    <!-- Opsi diisi oleh JavaScript -->
+                </select>
+                <button class="btn btn-outline-secondary" type="button" id="video-analysis-button" disabled>
+                    <span class="spinner-border spinner-border-sm d-none" id="video-analysis-spinner"></span>
+                    Analisis
+                </button>
+            </div>
+            <div id="video-analysis-result" class="form-text mt-2 p-2 border rounded bg-light d-none"></div>
+            <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="deep-analysis-checkbox">
+                <label class="form-check-label small" for="deep-analysis-checkbox">
+                    Lakukan Analisis Video Mendalam
+                    <i class="bi bi-info-circle" data-bs-toggle="tooltip" title="Menganalisis konten visual video secara langsung. Proses mungkin lebih lambat dan menggunakan lebih banyak sumber daya. Jika tidak dicentang, analisis hanya berdasarkan nama file."></i>
+                </label>
+            </div>
+        </div>
+
+        <!-- Extract Text dari Video -->
+        <div class="mb-4">
+            <label for="extract-audio-select" class="form-label">Extract Text dari Video</label>
+            <div class="input-group">
+                <select class="form-select" id="extract-audio-select">
+                    <option value="">Pilih video sumber...</option>
+                    <!-- Opsi diisi oleh JavaScript -->
+                </select>
+                <button class="btn btn-outline-primary" type="button" id="extract-audio-button" disabled>
+                    <span class="spinner-border spinner-border-sm d-none" id="extract-audio-spinner"></span>
+                    Extract Text
+                </button>
+            </div>
+            <div id="extract-audio-result" class="form-text mt-2 p-2 border rounded bg-light d-none"></div>
+            <div class="form-text small mt-2">
+                Audio dari video akan diextract dan ditranscribe menjadi teks menggunakan AI Whisper, kemudian dimasukkan ke kolom input TTS.
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Chat AI -->
+        <div>
+            <label class="form-label">Chat dengan AI</label>
+            <div id="ai-chat-container" class="border rounded p-2 bg-light" style="height: 200px; overflow-y: auto; font-size: 0.9rem;">
+                <div class="ai-chat-message ai">Halo! Butuh bantuan untuk membuat skrip?</div>
+            </div>
+            <div class="input-group mt-2">
+                <input type="text" id="ai-chat-input" class="form-control" placeholder="Contoh: 'buatkan skrip tentang senja' atau 'perbaiki naskah ini'">
+                <button class="btn btn-primary" type="button" id="ai-chat-send-button">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+            <div class="form-text small mt-2">
+                <strong class="d-block">Contoh Prompt:</strong>
+                <ul class="list-unstyled mb-0">
+                    <li><i class="bi bi-dot"></i>Buatkan naskah 30 detik tentang keindahan alam Indonesia.</li>
+                    <li><i class="bi bi-dot"></i>Perbaiki tata bahasa dari naskah ini: [tempel naskah Anda di sini]</li>
+                    <li><i class="bi bi-dot"></i>Buat 3 variasi hook untuk video tentang resep masakan.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

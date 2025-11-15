@@ -1,0 +1,118 @@
+{% extends 'layout.html' %}
+{% block title %}{{ title or "Kelola Media Pustaka" }}{% endblock %}
+
+{% block content_header %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-pencil-square text-primary me-2"></i>{{ title or "Kelola Media" }}</h1>
+    <a href="{{ url_for('admin.manage_shared_media') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-x-lg"></i> Batal & Kembali ke Pustaka
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="display_name" class="form-label fw-medium">Nama Tampilan*</label>
+                                <input type="text" class="form-control" id="display_name" name="display_name" 
+                                       value="{{ form_data.display_name or media_item.display_name or '' }}" required>
+                                <div class="invalid-feedback">Nama tampilan wajib diisi.</div>
+                                <div class="form-text">Nama yang akan muncul di daftar pilihan pengguna.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="media_type" class="form-label fw-medium">Tipe Media*</label>
+                                <select class="form-select" id="media_type" name="media_type" required>
+                                    <option value="audio" {% if (form_data.media_type or media_item.media_type) == 'audio' %}selected{% endif %}>Audio</option>
+                                    <option value="overlay_image" {% if (form_data.media_type or media_item.media_type) == 'overlay_image' %}selected{% endif %}>Gambar Overlay</option>
+                                </select>
+                                <div class="invalid-feedback">Silakan pilih tipe media.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="title" class="form-label">Judul Asli Media</label>
+                                <input type="text" class="form-control" id="title" name="title" 
+                                       value="{{ form_data.title or media_item.title or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="uploader_artist" class="form-label">Artis / Uploader</label>
+                                <input type="text" class="form-control" id="uploader_artist" name="uploader_artist" 
+                                       value="{{ form_data.uploader_artist or media_item.uploader_artist or '' }}">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="description" class="form-label">Deskripsi</label>
+                                <textarea class="form-control" id="description" name="description" rows="3">{{ form_data.description or media_item.description or '' }}</textarea>
+                            </div>
+
+                             <div class="col-md-4">
+                                <label for="duration_seconds" class="form-label">Durasi (detik)</label>
+                                <input type="number" class="form-control" id="duration_seconds" name="duration_seconds" 
+                                       value="{{ form_data.duration_seconds or media_item.duration_seconds or '' }}" min="0" placeholder="e.g., 185">
+                                <div class="form-text">Hanya untuk media tipe audio.</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-3 fw-medium">Sumber Media</h5>
+
+                        <div class="mb-3">
+                            <label for="media_file_upload_manual" class="form-label">Unggah File Fisik (Ganti/Baru)</label>
+                            <input type="file" class="form-control" id="media_file_upload_manual" name="media_file_upload_manual" 
+                                   accept="audio/*,image/png,image/jpeg,image/webp">
+                             {% if media_item and media_item.filename %}
+                                <div class="form-text text-success mt-1">File saat ini: <strong>{{ media_item.filename }}</strong>. Unggah file baru untuk menggantinya.</div>
+                             {% else %}
+                                <div class="form-text">Pilih file untuk diunggah ke pustaka.</div>
+                             {% endif %}
+                        </div>
+                        
+                        <p class="text-center text-muted my-3 small">ATAU SEDIAKAN LINK</p>
+
+                        <div class="mb-3">
+                            <label for="direct_stream_url" class="form-label">URL Streaming Langsung</label>
+                            <input type="url" class="form-control" id="direct_stream_url" name="direct_stream_url" 
+                                   value="{{ form_data.direct_stream_url or media_item.direct_stream_url or '' }}" placeholder="https://.../stream.mp3">
+                            <div class="form-text">Jika diisi, file fisik tidak akan digunakan (kecuali file diunggah di form ini).</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="thumbnail_url" class="form-label">URL Thumbnail</label>
+                            <input type="url" class="form-control" id="thumbnail_url" name="thumbnail_url" 
+                                   value="{{ form_data.thumbnail_url or media_item.thumbnail_url or '' }}" placeholder="https://.../image.jpg">
+                        </div>
+                        <div class="mb-3">
+                             <label for="source_webpage_url" class="form-label">URL Halaman Sumber</label>
+                            <input type="url" class="form-control" id="source_webpage_url" name="source_webpage_url" 
+                                   value="{{ form_data.source_webpage_url or media_item.source_webpage_url or '' }}" placeholder="https://soundcloud.com/...">
+                        </div>
+
+                        <hr class="my-4">
+                        
+                        <div class="form-check form-switch fs-5 mb-4">
+                            <input class="form-check-input" type="checkbox" role="switch" id="is_verified_admin" name="is_verified_admin" 
+                                   {% if (form_data.get('is_verified_admin') == 'on') or (media_item and media_item.is_verified) %}checked{% endif %}>
+                            <label class="form-check-label" for="is_verified_admin">
+                                Terverifikasi (Tampilkan ke Pengguna)
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('admin.manage_shared_media') }}" class="btn btn-secondary">Batal</a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-save me-2"></i>Simpan Media
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

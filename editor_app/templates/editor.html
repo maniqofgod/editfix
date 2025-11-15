@@ -1,0 +1,262 @@
+{% extends 'layout.html' %}
+
+{% block title %}AI Video Editor - Editor Utama{% endblock %}
+
+{% block head_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/font-dropdown.css', v=app_version_val) }}">
+<style>
+    #editor-form-container { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 992px) { #editor-form-container { grid-template-columns: minmax(340px, 3fr) 7fr; } }
+    #left-panel { position: sticky; top: calc(var(--navbar-height) + 1.5rem); align-self: start; max-height: calc(100vh - var(--navbar-height) - 3rem); display: flex; flex-direction: column; overflow: hidden; }
+    #left-panel .card-body { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .source-media-list-container { flex-grow: 1; overflow-y: auto; min-height: 200px; }
+    #right-panel .card-header { padding-bottom: 0; border-bottom: 1px solid var(--bs-border-color); }
+    .card-header-tabs { margin-bottom: -1px; }
+    .card-header-tabs .nav-link { color: var(--bs-secondary-color); padding: 0.75rem 1rem; border-bottom: 3px solid transparent; }
+    .card-header-tabs .nav-link.active { color: var(--bs-primary); font-weight: 500; border-color: var(--bs-primary) !important; background-color: var(--bs-card-cap-bg) !important; }
+    #editorTabContent { padding-top: 1rem; }
+    .conditional-option { display: none; }
+    .form-label-sm { font-size: 0.875rem; font-weight: 500; margin-bottom: .3rem; }
+    /* Font preview styles - kept for backward compatibility */
+    .font-preview-text {
+        display: none; /* Hidden as we now style the dropdown directly */
+    }
+    .smi-actions .btn { padding: .1rem .4rem; font-size: .75rem; line-height: 1.2; margin-left: 0.2rem; }
+    
+    /* SoundCloud Search Results Styling - Enhanced */
+    .soundcloud-track-item { padding: 0.75rem; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .soundcloud-track-item:last-child { border-bottom: none; }
+    .soundcloud-track-item .sc-thumbnail {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+        background-color: #f0f0f0;
+        border: 1px solid #ddd;
+        display: flex;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0; /* Prevent thumbnail from shrinking */
+        align-items: center;
+        justify-content: center;
+    }
+    .soundcloud-track-item .sc-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+    }
+    .soundcloud-track-item .sc-thumbnail.no-image {
+        background-color: #ff7700; /* SoundCloud orange color */
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+    .soundcloud-track-item .sc-thumbnail.no-image::before {
+        content: attr(data-letter);
+        z-index: 0;
+    }
+    /* Ensure the track info is properly displayed */
+    .soundcloud-track-item .track-info {
+        flex: 1;
+        padding: 0 1rem;
+        min-width: 0; /* Allow text truncation to work */
+    }
+    .soundcloud-track-item .track-title {
+        font-weight: 500;
+        color: #333;
+    }
+    .soundcloud-track-item .track-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex-shrink: 0; /* Prevent buttons from shrinking */
+    }
+    .soundcloud-track-item .track-actions .btn {
+        width: 100%;
+        white-space: nowrap;
+    }
+    #soundcloud-search-results-modal .modal-footer {
+        border-top: 1px solid var(--bs-border-color);
+        padding: 0.75rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    /* Make pagination buttons more visible */
+    #soundcloud-search-prev-page-button,
+    #soundcloud-search-next-page-button {
+        min-width: 100px;
+        font-weight: 500;
+        cursor: pointer;
+        z-index: 10;
+        position: relative;
+    }
+    #soundcloud-search-next-page-button {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+        color: white;
+    }
+    #soundcloud-search-next-page-button:disabled {
+        background-color: var(--bs-secondary);
+        border-color: var(--bs-secondary);
+        opacity: 0.65;
+    }
+    #soundcloud-search-current-page-number {
+        font-weight: bold;
+    }
+
+    /* Additional fixes for layout stability */
+    .tab-content {
+        overflow-x: hidden;
+    }
+
+    .card-body {
+        overflow-x: hidden;
+    }
+
+    /* Fix for responsive layout issues */
+    @media (max-width: 991.98px) {
+        #left-panel {
+            position: relative;
+            max-height: none;
+        }
+        .source-media-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    }
+
+    /* Ensure proper spacing for all screen sizes */
+    .container-fluid {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    @media (min-width: 768px) {
+        .container-fluid {
+            padding-left: 30px;
+            padding-right: 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="js-data"
+     data-process-url="{{ url_for('processing.process') }}"
+     data-status-url-template="{{ url_for('processing.task_status', task_id='_PLACEHOLDER_') }}"
+     data-upload-source-video-url="{{ url_for('processing.ajax_upload_source_video') }}"
+     data-preview-source-video-url-template="{{ url_for('main_views.preview_source_video', smi_id=0) }}"
+     data-delete-source-video-url-template="{{ url_for('main_views.delete_source_media', smi_id=0) }}"
+     data-retry-smi-url-template="{{ url_for('main_views.retry_source_media', smi_id=0) }}"
+     data-source-media-list-url="{{ url_for('main_views.get_source_media_list') }}"
+     data-save-preset-url="{{ url_for('processing.save_preset') }}"
+     data-load-preset-url-template="{{ url_for('processing.load_preset', preset_id=0) }}"
+     data-delete-preset-url-template="{{ url_for('processing.delete_preset', preset_id=0) }}"
+     data-save-watermark-preset-url="{{ url_for('processing.save_watermark_preset') }}"
+     data-load-watermark-preset-url-template="{{ url_for('processing.load_watermark_preset', preset_id=0) }}"
+     data-delete-watermark-preset-url-template="{{ url_for('processing.delete_watermark_preset', preset_id=0) }}"
+     data-get-fonts-url="{{ url_for('processing.get_fonts_route') }}"
+     data-search-soundcloud-url="{{ url_for('processing.search_soundcloud_route') }}"
+     data-get-stream-url="{{ url_for('processing.get_stream_url_route') }}"
+     data-get-tts-voices-url="{{ url_for('processing.get_tts_voices') }}"
+     data-preview-tts-url="{{ url_for('processing.preview_tts_voice') }}"
+     data-get-tts-languages-url="{{ url_for('processing.get_tts_languages') }}"
+     data-generate-and-combine-tts-url="{{ url_for('processing.generate_and_combine_tts_audio') }}"
+     data-analyze-video-url="{{ url_for('processing.gemini_analyze_video') }}"
+     data-gemini-chat-url="{{ url_for('processing.gemini_chat') }}"
+     data-extract-audio-from-video-url="{{ url_for('processing.extract_audio_from_video') }}"
+     data-history-url="{{ url_for('main_views.history') }}"
+     data-cancel-task-url-template="{{ url_for('processing.cancel_task', task_id='_PLACEHOLDER_') }}"
+     data-watermark-images="{{ watermark_images_library|tojson|safe }}"
+     data-get-scrub-terms-url="{{ url_for('processing.get_scrub_terms') }}"
+     data-get-merge-videos-url="{{ url_for('main_views.get_merge_videos') }}"
+     data-upload-merge-video-url="{{ url_for('main_views.upload_merge_video') }}"
+     style="display:none;"></div>
+
+<form id="editor-form" onsubmit="return false;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div id="editor-form-container">
+        
+        <!-- Kolom Kiri: Sumber Video & Aksi Utama -->
+        <div id="left-panel" class="card shadow-sm">
+            <div class="card-header bg-light py-3"><h5 class="mb-0"><i class="bi bi-film text-primary me-2"></i>Video Sumber Saya</h5></div>
+            <div class="card-body p-3">
+                <label for="video-files-input-ajax" class="btn btn-success w-100 mb-3"><i class="bi bi-cloud-upload-fill me-2"></i> Unggah Video Baru</label>
+                <input type="file" id="video-files-input-ajax" class="d-none" multiple accept="{% for ext in config.get('ALLOWED_VIDEO_EXTENSIONS', []) %}.{{ ext|lower }}{% if not loop.last %},{% endif %}{% endfor %}">
+                <div id="upload-progress-area" class="mb-3 conditional-option">
+                    <small class="text-muted d-block text-truncate" id="upload-filename-progress"></small>
+                    <div class="progress mt-1" style="height:8px;" role="progressbar"><div id="upload-progressbar" class="progress-bar"></div></div>
+                </div>
+                <input type="text" id="source_media_filter_input" class="form-control form-control-sm mb-2" placeholder="Cari video di daftar...">
+                <button type="button" class="btn btn-outline-secondary btn-sm mb-2" id="refresh-source-media-btn" title="Refresh daftar video"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                <div id="source-media-list-container" class="source-media-list-container list-group list-group-flush border rounded">
+                    {% if pending_source_media %}
+                        {% for smi in pending_source_media %}
+                            {% include 'partials/_source_media_item.html' %}
+                        {% endfor %}
+                    {% else %}
+                        <p id="no-source-media-message" class="text-muted small p-3 text-center">Belum ada video sumber aktif.<br>Unggah video baru untuk memulai.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-body-tertiary p-3">
+                <button type="button" class="btn btn-lg btn-danger w-100 shadow-sm" id="process-btn"><i class="bi bi-rocket-launch-fill me-2"></i> PROSES VIDEO PILIHAN</button>
+            </div>
+        </div>
+        
+        <!-- Kolom Kanan: Pengaturan (Tabs) -->
+        <div id="right-panel" class="card shadow-sm">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="editorTabs" role="tablist">
+                    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-main" type="button"><i class="bi bi-magic me-1"></i>Output & AI</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-audio" type="button"><i class="bi bi-music-note-beamed me-1"></i>Audio</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-tts" type="button"><i class="bi bi-robot me-1"></i>TTS</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-visuals" type="button"><i class="bi bi-palette-fill me-1"></i>Visual & Teks</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-presets" type="button"><i class="bi bi-bookmark-star-fill me-1"></i>Presets</button></li>
+                </ul>
+            </div>
+            <div class="card-body p-3">
+                <div class="tab-content" id="editorTabContent">
+                    <div class="tab-pane fade" id="tab-main" role="tabpanel">{% include 'partials/_tab_main.html' %}</div>
+                    <div class="tab-pane fade" id="tab-audio" role="tabpanel">{% include 'partials/_tab_audio.html' %}</div>
+                    <div class="tab-pane fade show active" id="tab-tts" role="tabpanel">{% include 'partials/_tab_tts.html' %}</div>
+                    <div class="tab-pane fade" id="tab-visuals" role="tabpanel">{% include 'partials/_tab_visuals.html' %}</div>
+                    <div class="tab-pane fade" id="tab-presets" role="tabpanel">{% include 'partials/_tab_presets.html' %}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div id="status-area" class="mt-4 conditional-option">
+    <h5 class="mb-2 text-muted"><i class="bi bi-activity text-primary me-2"></i>Status Pemrosesan <button type="button" class="btn btn-outline-secondary btn-sm ms-2" id="clear-completed-tasks-btn"><i class="bi bi-check2-all me-1"></i>Tutup Semua Selesai</button></h5>
+    <div id="tasks-container" class="list-group"></div>
+</div>
+
+{% include 'partials/_modals.html' %}
+{% include 'partials/_templates.html' ignore missing %} 
+{% endblock %}
+
+{% block scripts %}
+{% set app_version_val = app_version or '1.0.0' %}
+<!-- Font dropdown initialization script - loaded first for early styling -->
+<script src="{{ url_for('static', filename='js/fontDropdownInit.js', v=app_version_val) }}"></script>
+<!-- Main module scripts -->
+<script src="{{ url_for('static', filename='js/utils.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/uiController.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/sourceMediaManager.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/audioManager.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/ttsManager.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/volumeControls.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/presetManager.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/taskManager.js', v=app_version_val) }}" type="module"></script>
+<script src="{{ url_for('static', filename='js/editor.js', v=app_version_val) }}" type="module"></script>
+{% endblock %}

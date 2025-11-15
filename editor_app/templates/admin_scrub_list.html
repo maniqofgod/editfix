@@ -1,0 +1,69 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin - Manajemen Daftar Kata Hapus{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-eraser-fill text-primary me-2"></i>Manajemen Kata Hapus (AI Script)</h1>
+    </div>
+    <p class="text-muted">Gunakan halaman ini untuk mengelola daftar kata atau frasa yang akan secara otomatis dihapus dari hasil analisis skrip AI sebelum digunakan untuk Text-to-Speech.</p>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Tambah Kata/Frasa Baru</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.add_scrub_term') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label for="term" class="form-label">Kata atau Frasa</label>
+                            <input type="text" class="form-control" id="term" name="term" placeholder="Contoh: (tertawa)" required>
+                            <div class="form-text">Kata ini akan dihapus dari skrip (case-insensitive).</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Tambah</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Daftar Kata yang Dihapus</h5>
+                </div>
+                <div class="card-body">
+                    {% if terms %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Kata/Frasa</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for term in terms %}
+                                <tr>
+                                    <td><code>{{ term.term }}</code></td>
+                                    <td class="text-end">
+                                        <form method="POST" action="{{ url_for('admin.delete_scrub_term', term_id=term.id) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus \'{{ term.term }}\'?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">Belum ada kata yang ditambahkan.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

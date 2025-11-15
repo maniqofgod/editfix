@@ -1,0 +1,568 @@
+<!-- editor_app/templates/partials/_tab_main.html -->
+<h5><i class="bi bi-box-arrow-down me-2 text-primary"></i>Mode Output & Kualitas</h5>
+<div class="row gx-md-3 gy-2 mb-3">
+    <div class="col-md-6">
+        <label for="ai_output_mode_select_id" class="form-label form-label-sm">Mode Pembuatan Video:</label>
+        <select class="form-select form-select-sm" name="ai_output_mode" id="ai_output_mode_select_id">
+            <option value="video_penuh" selected>Video Penuh (Render Utuh)</option>
+            <option value="hightlight">Highlight Otomatis (AI)</option>
+            <option value="clips_cut">Potong per Durasi Tertentu</option>
+            <option value="bundle">Gabungkan Video Terpilih</option>
+            <option value="merge">Gabungkan 2 Video (Merge)</option>
+            <option value="picture_in_picture">Picture-in-Picture (Inset)</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label for="output_quality" class="form-label form-label-sm">Kualitas Kompresi Akhir:</label>
+        <select class="form-select form-select-sm" name="output_quality" id="output_quality">
+            <option value="low">Rendah (File Kecil)</option>
+            <option value="medium" selected>Sedang (Seimbang)</option>
+            <option value="high">Tinggi (File Besar)</option>
+        </select>
+    </div>
+</div>
+<div id="bundle-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-collection-play-fill"></i> Opsi Penggabungan</h6>
+    <p class="small text-muted">Mode ini akan menyambungkan semua video yang Anda pilih di panel "Video Sumber Saya" menjadi satu video. Urutan penggabungan berdasarkan urutan di daftar.</p>
+    <div class="mt-3">
+        <label for="combine_transition" class="form-label-sm">Transisi Antar Video:</label>
+        <select class="form-select form-select-sm" name="video_transition_combine" id="combine_transition">
+            <option value="none" selected>Tidak Ada</option>
+            <option value="random">Random</option>
+            <option value="fade">Fade</option>
+            <option value="wipeleft">Wipe Left</option>
+            <option value="wiperight">Wipe Right</option>
+            <option value="slideleft">Slide Left</option>
+            <option value="slideright">Slide Right</option>
+            <option value="circleopen">Circle Open</option>
+        </select>
+    </div>
+</div>
+<div id="merge-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-layout-split"></i> Opsi Merge Video</h6>
+    <p class="small text-muted">Mode ini akan menggabungkan 1 atau lebih video menjadi 1 video dengan layout berdasarkan rasio aspek output.</p>
+    <div class="mt-3">
+        <label for="merge_output_aspect_ratio" class="form-label-sm">Rasio Aspek Output:</label>
+        <select class="form-select form-select-sm" name="merge_output_aspect_ratio" id="merge_output_aspect_ratio">
+            <option value="9:16" selected>9:16 (Portrait - Atas Bawah)</option>
+            <option value="16:9">16:9 (Landscape - Kiri Kanan)</option>
+        </select>
+        <div class="form-text small mt-1">
+            <strong>9:16:</strong> Video akan ditempatkan atas-bawah<br>
+            <strong>16:9:</strong> Video akan ditempatkan kiri-kanan
+        </div>
+    </div>
+    <div class="mt-3">
+        <label class="form-label-sm">Posisi Video:</label>
+        <div class="row">
+            <div class="col-6">
+                <label for="merge_video1_position_top" class="form-check-label small">
+                    <input type="radio" class="form-check-input" name="merge_video1_position" id="merge_video1_position_top" value="top" checked>
+                    Video 1 di Atas/Kiri
+                </label>
+            </div>
+            <div class="col-6">
+                <label for="merge_video1_position_bottom" class="form-check-label small">
+                    <input type="radio" class="form-check-input" name="merge_video1_position" id="merge_video1_position_bottom" value="bottom">
+                    Video 1 di Bawah/Kanan
+                </label>
+            </div>
+        </div>
+        <div class="form-text small mt-1">
+            Tentukan posisi video pertama dalam layout output.
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <label class="form-label-sm">Upload Video Kedua untuk Merge:</label>
+        <div class="mb-2">
+            <input type="file" class="form-control form-control-sm" name="merge_video2_upload" id="merge_video2_upload" accept="video/*">
+            <div class="form-text small">Upload video untuk dijadikan video kedua dalam merge</div>
+        </div>
+
+        <div class="mb-2">
+            <button type="button" class="btn btn-sm btn-success" id="upload_merge_video_btn">
+                <i class="bi bi-cloud-upload me-1"></i>Upload & Tambahkan ke Sumber
+            </button>
+            <div class="form-text small">Video akan tersimpan di "Video Sumber Saya" dan bisa digunakan lagi nanti</div>
+        </div>
+
+        <div class="mt-3">
+            <label class="form-label-sm">Pilih Video dari Sumber:</label>
+            <select class="form-select form-select-sm" name="merge_video2_source_id" id="merge_video2_select">
+                <option value="">Upload video terlebih dahulu atau pilih dari video yang sudah ada...</option>
+            </select>
+            <div class="form-text small">Semua video di "Video Sumber Saya" akan muncul di sini setelah diupload</div>
+
+            <!-- Video Preview Section -->
+            <div id="merge-video-preview-container" class="mt-3" style="display: none;">
+                <label class="form-label-sm">Preview Video:</label>
+                <div class="border rounded p-2 bg-dark" style="max-height: 200px; overflow: hidden;">
+                    <video id="merge-video-preview" controls style="width: 100%; max-height: 180px; object-fit: contain;" preload="metadata">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                <div class="form-text small mt-1">
+                    <span id="merge-video-info" class="text-muted"></span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="close-preview-btn">
+                    <i class="bi bi-x-circle me-1"></i>Tutup Preview
+                </button>
+            </div>
+        </div>
+
+        <div class="form-text small mt-1">
+            <strong>Cara Kerja:</strong> Upload video → tersimpan otomatis di "Video Sumber Saya" → pilih dari dropdown untuk merge.
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <label class="form-label-sm">Ukuran Relatif Video:</label>
+        <div class="row gx-3 gy-2">
+            <div class="col-md-6">
+                <label for="merge_video1_size_ratio" class="form-label-sm small">Video 1 (Ukuran %):</label>
+                <input type="number" class="form-control form-control-sm" name="merge_video1_size_ratio" id="merge_video1_size_ratio" value="50" min="20" max="80" step="5">
+                <div class="form-text small">20-80% dari total area</div>
+            </div>
+            <div class="col-md-6">
+                <label for="merge_video2_size_ratio" class="form-label-sm small">Video 2 (Ukuran %):</label>
+                <input type="number" class="form-control form-control-sm" name="merge_video2_size_ratio" id="merge_video2_size_ratio" value="50" min="20" max="80" step="5" readonly>
+                <div class="form-text small">Otomatis: 100% - Video 1</div>
+            </div>
+        </div>
+        <div class="form-text small mt-1">
+            <strong>Tip:</strong> Video dengan persentase lebih tinggi akan tampil lebih besar dalam layout akhir.
+        </div>
+    </div>
+
+    <script>
+    // Auto-update video 2 size ratio when video 1 changes
+    document.getElementById('merge_video1_size_ratio').addEventListener('input', function() {
+        const video1Ratio = parseInt(this.value) || 50;
+        const video2Ratio = 100 - video1Ratio;
+        document.getElementById('merge_video2_size_ratio').value = video2Ratio;
+    });
+
+    // Ensure values are always complementary on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const video1Input = document.getElementById('merge_video1_size_ratio');
+        const video2Input = document.getElementById('merge_video2_size_ratio');
+
+        if (video1Input && video2Input) {
+            const video1Ratio = parseInt(video1Input.value) || 50;
+            const video2Ratio = 100 - video1Ratio;
+            video2Input.value = video2Ratio;
+        }
+
+        // Load existing merge videos
+        loadMergeVideos();
+
+        // Setup upload button event listener
+        const uploadBtn = document.getElementById('upload_merge_video_btn');
+        if (uploadBtn) {
+            // Event listener already added above
+        }
+    });
+
+    function loadMergeVideos() {
+        const select = document.getElementById('merge_video2_select');
+        select.innerHTML = '<option value="">Memuat video untuk merge...</option>';
+
+        // Get API URLs from data attributes
+        const getMergeVideosUrl = document.getElementById('js-data').dataset.getMergeVideosUrl;
+
+        if (getMergeVideosUrl) {
+            fetch(getMergeVideosUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        populateMergeVideoOptions(data.videos);
+                    } else {
+                        console.error('Error loading merge videos:', data.error);
+                        select.innerHTML = '<option value="">Gagal memuat video untuk merge</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching merge videos:', error);
+                    select.innerHTML = '<option value="">Error memuat video untuk merge</option>';
+                });
+        } else {
+            select.innerHTML = '<option value="">API URL tidak tersedia</option>';
+        }
+    }
+
+    function populateMergeVideoOptions(videos) {
+        const select = document.getElementById('merge_video2_select');
+        select.innerHTML = '<option value="">Pilih video untuk merge...</option>';
+
+        if (videos.length === 0) {
+            select.innerHTML = '<option value="">Belum ada video untuk merge. Upload video terlebih dahulu.</option>';
+            return;
+        }
+
+        // Store video data for preview functionality
+        window.mergeVideosData = videos;
+
+        videos.forEach(video => {
+            const option = document.createElement('option');
+            option.value = video.id;
+
+            // Format display text with duration if available
+            let displayText = video.display_name || video.filename;
+            if (video.duration_seconds) {
+                const minutes = Math.floor(video.duration_seconds / 60);
+                const seconds = video.duration_seconds % 60;
+                displayText += ` (${minutes}:${seconds.toString().padStart(2, '0')})`;
+            }
+
+            if (video.file_size) {
+                const sizeMB = (video.file_size / (1024 * 1024)).toFixed(1);
+                displayText += ` - ${sizeMB}MB`;
+            }
+
+            option.textContent = displayText;
+            select.appendChild(option);
+        });
+
+        // Add change event listener for preview
+        select.addEventListener('change', function() {
+            const selectedVideoId = this.value;
+            if (selectedVideoId) {
+                showMergeVideoPreview(selectedVideoId);
+            } else {
+                hideMergeVideoPreview();
+            }
+        });
+
+        // Also hide preview when clicking outside or changing tabs
+        document.addEventListener('click', function(event) {
+            const previewContainer = document.getElementById('merge-video-preview-container');
+            const select = document.getElementById('merge_video2_select');
+            const closeBtn = document.getElementById('close-preview-btn');
+
+            if (previewContainer && previewContainer.style.display !== 'none') {
+                if (!previewContainer.contains(event.target) &&
+                    !select.contains(event.target) &&
+                    !closeBtn.contains(event.target)) {
+                    hideMergeVideoPreview();
+                }
+            }
+        });
+    }
+
+    // Handle upload video for merge (saves to source media)
+    document.getElementById('upload_merge_video_btn').addEventListener('click', function() {
+        const fileInput = document.getElementById('merge_video2_upload');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert('Pilih file video terlebih dahulu!');
+            return;
+        }
+
+        // Validate file type
+        const allowedExtensions = ['mp4', 'mov', 'avi', 'mkv', 'webm'];
+        const fileExt = file.name.split('.').pop().toLowerCase();
+
+        if (!allowedExtensions.includes(fileExt)) {
+            alert(`Format file tidak didukung: ${fileExt}. Format yang didukung: ${allowedExtensions.join(', ')}`);
+            return;
+        }
+
+        // Validate file size (max 500MB like regular uploads)
+        const maxSize = 500 * 1024 * 1024; // 500MB
+        if (file.size > maxSize) {
+            alert(`File terlalu besar: ${(file.size / (1024 * 1024)).toFixed(1)}MB. Maksimal 500MB.`);
+            return;
+        }
+
+        // Show loading state
+        this.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Mengupload...';
+        this.disabled = true;
+
+        uploadMergeVideoToSource(file);
+    });
+
+    function uploadMergeVideoToSource(file) {
+        // Use the new merge video upload functionality
+        const uploadUrl = document.getElementById('js-data').dataset.uploadMergeVideoUrl;
+
+        if (!uploadUrl) {
+            alert('Upload URL tidak tersedia');
+            resetUploadButton();
+            return;
+        }
+
+        // Get display name from filename
+        const finalDisplayName = file.name.replace(/\.[^/.]+$/, '');
+
+        // Create FormData for merge video upload
+        const formData = new FormData();
+        formData.append('merge_video_file', file);  // Field name sesuai dengan endpoint
+        formData.append('display_name', finalDisplayName);
+
+        console.log('Uploading merge video:', file.name, 'to', uploadUrl);
+
+        // Upload using the new merge video upload system (no CSRF needed for this endpoint)
+        fetch(uploadUrl, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            console.log('Upload response status:', response.status, response.statusText);
+            if (response.ok) {
+                return response.json();
+            } else {
+                // Try to get error message from response
+                return response.text().then(text => {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText} - ${text}`);
+                });
+            }
+        })
+        .then(data => {
+            console.log('Upload response data:', data);
+            if (data.success) {
+                // Refresh the merge videos list and dropdown
+                refreshMergeVideosAfterUpload(data);
+
+                // Reset file input
+                document.getElementById('merge_video2_upload').value = '';
+
+                alert(`Video berhasil diupload untuk merge! Sekarang pilih dari dropdown untuk merge.`);
+            } else {
+                throw new Error(data.error || 'Upload gagal');
+            }
+        })
+        .catch(error => {
+            console.error('Upload error:', error);
+            alert('Gagal upload video: ' + error.message);
+            resetUploadButton();
+        });
+    }
+
+    function refreshMergeVideosAfterUpload(uploadData) {
+        // Refresh the merge videos dropdown to show the new video
+        setTimeout(() => {
+            loadMergeVideos();
+
+            // Reset upload button
+            resetUploadButton();
+
+            // Try to select the newly uploaded video
+            setTimeout(() => {
+                const select = document.getElementById('merge_video2_select');
+                if (uploadData.video && uploadData.video.display_name) {
+                    // Try to find and select the newly uploaded video
+                    for (let i = 0; i < select.options.length; i++) {
+                        if (select.options[i].text.includes(uploadData.video.display_name)) {
+                            select.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            }, 500);
+        }, 1000);
+    }
+
+    function resetUploadButton() {
+        const uploadBtn = document.getElementById('upload_merge_video_btn');
+        if (uploadBtn) {
+            uploadBtn.innerHTML = '<i class="bi bi-cloud-upload me-1"></i>Upload & Tambahkan ke Sumber';
+            uploadBtn.disabled = false;
+        }
+    }
+
+    function showMergeVideoPreview(videoId) {
+        const video = window.mergeVideosData.find(v => v.id == videoId);
+        if (!video) return;
+
+        const previewContainer = document.getElementById('merge-video-preview-container');
+        const previewVideo = document.getElementById('merge-video-preview');
+        const videoInfo = document.getElementById('merge-video-info');
+        const closeBtn = document.getElementById('close-preview-btn');
+
+        if (!previewContainer || !previewVideo || !videoInfo) return;
+
+        // Show loading state
+        previewVideo.style.display = 'none';
+        previewVideo.src = '';
+        videoInfo.textContent = 'Memuat preview...';
+
+        // Set video source - use shared media endpoint
+        const videoUrl = `/shared_media/merge_video/${video.filename}`;
+        previewVideo.src = videoUrl;
+
+        // Update video info
+        let infoText = `${video.display_name || video.filename}`;
+        if (video.duration_seconds) {
+            const minutes = Math.floor(video.duration_seconds / 60);
+            const seconds = video.duration_seconds % 60;
+            infoText += ` • ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        if (video.file_size) {
+            const sizeMB = (video.file_size / (1024 * 1024)).toFixed(1);
+            infoText += ` • ${sizeMB}MB`;
+        }
+        videoInfo.textContent = infoText;
+
+        // Show preview container
+        previewContainer.style.display = 'block';
+
+        // Handle video load events
+        previewVideo.onloadedmetadata = function() {
+            previewVideo.style.display = 'block';
+            videoInfo.textContent = infoText + ' • Preview siap';
+        };
+
+        previewVideo.onerror = function() {
+            previewVideo.style.display = 'none';
+            videoInfo.textContent = infoText + ' • Gagal memuat preview video';
+        };
+
+        // Add close button event listener
+        closeBtn.addEventListener('click', hideMergeVideoPreview);
+    }
+
+    function hideMergeVideoPreview() {
+        const previewContainer = document.getElementById('merge-video-preview-container');
+        const previewVideo = document.getElementById('merge-video-preview');
+
+        if (previewContainer) {
+            previewContainer.style.display = 'none';
+        }
+
+        if (previewVideo) {
+            previewVideo.src = '';
+            previewVideo.pause();
+            previewVideo.currentTime = 0;
+            previewVideo.style.display = 'none';
+        }
+
+        // Update info text
+        const videoInfo = document.getElementById('merge-video-info');
+        if (videoInfo) {
+            videoInfo.textContent = '';
+        }
+    }
+    </script>
+</div>
+<div id="picture-in-picture-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-pip"></i> Opsi Picture-in-Picture</h6>
+    <p class="small text-muted">Mode ini akan menempatkan video kedua sebagai inset (kecil) di dalam video pertama dengan posisi dan ukuran yang dapat disesuaikan.</p>
+
+    <div class="row gx-3 gy-2 mb-3">
+        <div class="col-md-6">
+            <label for="pip_position" class="form-label-sm">Posisi Inset:</label>
+            <select class="form-select form-select-sm" name="pip_position" id="pip_position">
+                <option value="top-left" selected>Kiri Atas</option>
+                <option value="top-right">Kanan Atas</option>
+                <option value="bottom-left">Kiri Bawah</option>
+                <option value="bottom-right">Kanan Bawah</option>
+                <option value="center">Tengah</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label for="pip_size_percent" class="form-label-sm">Ukuran Inset (%):</label>
+            <input type="number" class="form-control form-control-sm" name="pip_size_percent" id="pip_size_percent" value="25" min="10" max="50" step="5">
+            <div class="form-text small">10-50% dari ukuran video utama</div>
+        </div>
+    </div>
+
+    <div class="row gx-3 gy-2 mb-3">
+        <div class="col-md-6">
+            <label for="pip_margin" class="form-label-sm">Margin dari Tepi (px):</label>
+            <input type="number" class="form-control form-control-sm" name="pip_margin" id="pip_margin" value="20" min="0" max="100" step="5">
+            <div class="form-text small">Jarak dari tepi frame</div>
+        </div>
+        <div class="col-md-6">
+            <label for="pip_border_radius" class="form-label-sm">Border Radius (px):</label>
+            <input type="number" class="form-control form-control-sm" name="pip_border_radius" id="pip_border_radius" value="10" min="0" max="50" step="5">
+            <div class="form-text small">Membuat sudut inset melengkung</div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="pip_border_enabled" id="pip_border_enabled">
+            <label class="form-check-label" for="pip_border_enabled">Tambahkan border/frame pada inset</label>
+        </div>
+        <div id="border-options" class="mt-2 ms-4 conditional-option">
+            <div class="row gx-3 gy-2">
+                <div class="col-md-4">
+                    <label for="pip_border_width" class="form-label-sm">Lebar Border:</label>
+                    <input type="number" class="form-control form-control-sm" name="pip_border_width" id="pip_border_width" value="3" min="1" max="10">
+                </div>
+                <div class="col-md-4">
+                    <label for="pip_border_color" class="form-label-sm">Warna Border:</label>
+                    <input type="color" class="form-control form-control-sm" name="pip_border_color" id="pip_border_color" value="#ffffff">
+                </div>
+                <div class="col-md-4">
+                    <label for="pip_background_opacity" class="form-label-sm">Opacity Background:</label>
+                    <input type="number" class="form-control form-control-sm" name="pip_background_opacity" id="pip_background_opacity" value="80" min="0" max="100" step="10">
+                    <div class="form-text small">0=transparan, 100=buram</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label-sm">Video Utama sebagai Background:</label>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="pip_video_role" id="pip_video1_main" value="video1_main" checked>
+            <label class="form-check-label" for="pip_video1_main">Video 1 sebagai background utama</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="pip_video_role" id="pip_video2_main" value="video2_main">
+            <label class="form-check-label" for="pip_video2_main">Video 2 sebagai background utama</label>
+        </div>
+        <div class="form-text small">Tentukan video mana yang akan menjadi background utama dengan inset video lainnya.</div>
+    </div>
+</div>
+<div id="hightlight-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-stars"></i> Opsi Highlight</h6>
+    <div class="row align-items-center gx-2 gy-2">
+        <div class="col-auto"><label for="random_clip_count" class="small">Jumlah Klip:</label></div>
+        <div class="col-auto"><input type="number" class="form-control form-control-sm" style="width:75px;" name="random_clip_count" id="random_clip_count" value="3" min="1" max="20"></div>
+        <div class="col-auto ms-md-2"><label for="random_clip_duration" class="small">Durasi/Klip (detik):</label></div>
+        <div class="col-auto"><input type="number" class="form-control form-control-sm" style="width:75px;" name="random_clip_duration" id="random_clip_duration" value="15" min="3" max="180"></div>
+    </div>
+    <div class="mt-2">
+        <label for="highlight_keywords" class="form-label form-label-sm">Kata Kunci Prioritas (opsional, pisahkan koma):</label>
+        <input type="text" class="form-control form-control-sm" name="highlight_keywords" id="highlight_keywords" placeholder="Contoh: tutorial, review, lucu">
+    </div>
+</div>
+<div id="clips_cut-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-scissors"></i> Opsi Potong per Durasi</h6>
+    <div class="row gx-3 gy-2 align-items-center">
+        <div class="col-md-6">
+            <label for="auto_split_duration" class="form-label-sm">Durasi per Klip (detik):</label>
+            <input type="number" class="form-control form-control-sm" name="auto_split_duration" id="auto_split_duration" value="60" min="5" max="600">
+        </div>
+        <div class="col-md-6">
+            <label for="auto_split_max_clips" class="form-label-sm">Jumlah Klip Maksimal:</label>
+            <input type="number" class="form-control form-control-sm" name="auto_split_max_clips" id="auto_split_max_clips" value="0" min="0" max="100">
+            <div class="form-text small">Isi 0 untuk memotong seluruh video.</div>
+        </div>
+    </div>
+</div>
+
+<hr>
+<h5><i class="bi bi-image-fill me-2 text-primary"></i>Thumbnail Otomatis (AI)</h5>
+<div class="form-check form-switch mb-3">
+    <input class="form-check-input" type="checkbox" role="switch" id="autothumbnail_enabled" name="autothumbnail_enabled" checked>
+    <label class="form-check-label" for="autothumbnail_enabled">Buat thumbnail menarik secara otomatis setelah video selesai</label>
+</div>
+
+<hr>
+<h5><i class="bi bi-scissors me-2 text-primary"></i>Potong Video Awal (Opsional)</h5>
+<p class="small text-muted">Potong bagian video yang tidak diinginkan sebelum proses lainnya berjalan. Biarkan kosong untuk menggunakan seluruh durasi video.</p>
+<div class="row gx-3 gy-2">
+    <div class="col-md-6">
+        <label class="form-label-sm" for="video_trim_start">Mulai Dari:</label>
+        <input type="text" class="form-control form-control-sm" name="video_trim_start" id="video_trim_start" placeholder="JJ:MM:DD atau detik (cth: 01:23)">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label-sm" for="video_trim_end">Selesai Pada:</label>
+        <input type="text" class="form-control form-control-sm" name="video_trim_end" id="video_trim_end" placeholder="JJ:MM:DD atau detik (cth: 05:40)">
+    </div>
+</div>

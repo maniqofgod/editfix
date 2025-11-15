@@ -1,0 +1,26 @@
+{# editor_app/templates/partials/_source_media_item.html #}
+<div class="list-group-item list-group-item-action source-media-item d-flex justify-content-between align-items-center px-2 py-1"
+     data-smi-id="{{ smi.id }}"
+     data-filename="{{ (smi.display_filename or smi.original_filename) | lower | e }}"
+     data-status-explicit="{{ smi.status }}"
+     data-file-exists="{{ 'true' if smi.file_exists_on_server else 'false' }}">
+    
+    <div class="form-check flex-grow-1 me-2 overflow-hidden">
+        <input class="form-check-input source-media-checkbox" type="checkbox" name="source_media_ids[]" 
+               value="{{ smi.id }}" id="smi-check-{{ smi.id }}"
+               {% if (smi.status == 'failed_file_missing' and not smi.file_exists_on_server) or smi.status in ['processing', 'queued'] %}
+                   disabled title="File hilang atau sedang diproses/antri."
+               {% else %}
+                   title="Pilih {{ (smi.display_filename or smi.original_filename) | e }}"
+               {% endif %}>
+        {% set display_filename = smi.display_filename or smi.original_filename %}
+        <label class="form-check-label small text-truncate" for="smi-check-{{ smi.id }}" title="{{ display_filename | e }} ({{ smi.size_str or 'N/A' }}) • Durasi: {{ smi.duration_str or 'N/A' }}">
+            {{ display_filename | e }}
+            <small class="text-muted">({{ smi.size_str or 'N/A' }}{% if smi.duration_str %} • {{ smi.duration_str }}{% endif %})</small>
+        </label>
+    </div>
+
+    <div class="d-flex align-items-center smi-actions flex-shrink-0">
+        {# Konten aksi akan diisi/diperbarui oleh sourceMediaManager.js #}
+    </div>
+</div>

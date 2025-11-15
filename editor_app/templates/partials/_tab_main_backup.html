@@ -1,0 +1,122 @@
+<!-- editor_app/templates/partials/_tab_main.html -->
+<h5><i class="bi bi-box-arrow-down me-2 text-primary"></i>Mode Output & Kualitas</h5>
+<div class="row gx-md-3 gy-2 mb-3">
+    <div class="col-md-6">
+        <label for="ai_output_mode_select_id" class="form-label form-label-sm">Mode Pembuatan Video:</label>
+        <select class="form-select form-select-sm" name="ai_output_mode" id="ai_output_mode_select_id">
+            <option value="video_penuh" selected>Video Penuh (Render Utuh)</option>
+            <option value="hightlight">Highlight Otomatis (AI)</option>
+            <option value="clips_cut">Potong per Durasi Tertentu</option>
+            <option value="bundle">Gabungkan Video Terpilih</option>
+            <option value="merge">Gabungkan 2 Video (Merge)</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label for="output_quality" class="form-label form-label-sm">Kualitas Kompresi Akhir:</label>
+        <select class="form-select form-select-sm" name="output_quality" id="output_quality">
+            <option value="low">Rendah (File Kecil)</option>
+            <option value="medium" selected>Sedang (Seimbang)</option>
+            <option value="high">Tinggi (File Besar)</option>
+        </select>
+    </div>
+</div>
+<div id="bundle-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-collection-play-fill"></i> Opsi Penggabungan</h6>
+    <p class="small text-muted">Mode ini akan menyambungkan semua video yang Anda pilih di panel "Video Sumber Saya" menjadi satu video. Urutan penggabungan berdasarkan urutan di daftar.</p>
+    <div class="mt-3">
+        <label for="combine_transition" class="form-label-sm">Transisi Antar Video:</label>
+        <select class="form-select form-select-sm" name="video_transition_combine" id="combine_transition">
+            <option value="none" selected>Tidak Ada</option>
+            <option value="random">Random</option>
+            <option value="fade">Fade</option>
+            <option value="wipeleft">Wipe Left</option>
+            <option value="wiperight">Wipe Right</option>
+            <option value="slideleft">Slide Left</option>
+            <option value="slideright">Slide Right</option>
+            <option value="circleopen">Circle Open</option>
+        </select>
+    </div>
+</div>
+<div id="merge-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-layout-split"></i> Opsi Merge Video</h6>
+    <p class="small text-muted">Mode ini akan menggabungkan tepat 2 video yang dipilih menjadi 1 video dengan layout berdasarkan rasio aspek output.</p>
+    <div class="mt-3">
+        <label for="merge_output_aspect_ratio" class="form-label-sm">Rasio Aspek Output:</label>
+        <select class="form-select form-select-sm" name="merge_output_aspect_ratio" id="merge_output_aspect_ratio">
+            <option value="9:16" selected>9:16 (Portrait - Atas Bawah)</option>
+            <option value="16:9">16:9 (Landscape - Kiri Kanan)</option>
+        </select>
+        <div class="form-text small mt-1">
+            <strong>9:16:</strong> Video akan ditempatkan atas-bawah<br>
+            <strong>16:9:</strong> Video akan ditempatkan kiri-kanan
+        </div>
+    </div>
+    <div class="mt-3">
+        <label class="form-label-sm">Posisi Video:</label>
+        <div class="row">
+            <div class="col-6">
+                <label for="merge_video1_position_top" class="form-check-label small">
+                    <input type="radio" class="form-check-input" name="merge_video1_position" id="merge_video1_position_top" value="top" checked>
+                    Video 1 di Atas/Kiri
+                </label>
+            </div>
+            <div class="col-6">
+                <label for="merge_video1_position_bottom" class="form-check-label small">
+                    <input type="radio" class="form-check-input" name="merge_video1_position" id="merge_video1_position_bottom" value="bottom">
+                    Video 1 di Bawah/Kanan
+                </label>
+            </div>
+        </div>
+        <div class="form-text small mt-1">
+            Tentukan posisi video pertama dalam layout output.
+        </div>
+    </div>
+</div>
+<div id="hightlight-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-stars"></i> Opsi Highlight</h6>
+    <div class="row align-items-center gx-2 gy-2">
+        <div class="col-auto"><label for="random_clip_count" class="small">Jumlah Klip:</label></div>
+        <div class="col-auto"><input type="number" class="form-control form-control-sm" style="width:75px;" name="random_clip_count" id="random_clip_count" value="3" min="1" max="20"></div>
+        <div class="col-auto ms-md-2"><label for="random_clip_duration" class="small">Durasi/Klip (detik):</label></div>
+        <div class="col-auto"><input type="number" class="form-control form-control-sm" style="width:75px;" name="random_clip_duration" id="random_clip_duration" value="15" min="3" max="180"></div>
+    </div>
+    <div class="mt-2">
+        <label for="highlight_keywords" class="form-label form-label-sm">Kata Kunci Prioritas (opsional, pisahkan koma):</label>
+        <input type="text" class="form-control form-control-sm" name="highlight_keywords" id="highlight_keywords" placeholder="Contoh: tutorial, review, lucu">
+    </div>
+</div>
+<div id="clips_cut-options" class="p-3 border rounded bg-light-subtle mb-3 conditional-option">
+    <h6 class="mb-2"><i class="bi bi-scissors"></i> Opsi Potong per Durasi</h6>
+    <div class="row gx-3 gy-2 align-items-center">
+        <div class="col-md-6">
+            <label for="auto_split_duration" class="form-label-sm">Durasi per Klip (detik):</label>
+            <input type="number" class="form-control form-control-sm" name="auto_split_duration" id="auto_split_duration" value="60" min="5" max="600">
+        </div>
+        <div class="col-md-6">
+            <label for="auto_split_max_clips" class="form-label-sm">Jumlah Klip Maksimal:</label>
+            <input type="number" class="form-control form-control-sm" name="auto_split_max_clips" id="auto_split_max_clips" value="0" min="0" max="100">
+            <div class="form-text small">Isi 0 untuk memotong seluruh video.</div>
+        </div>
+    </div>
+</div>
+
+<hr>
+<h5><i class="bi bi-image-fill me-2 text-primary"></i>Thumbnail Otomatis (AI)</h5>
+<div class="form-check form-switch mb-3">
+    <input class="form-check-input" type="checkbox" role="switch" id="autothumbnail_enabled" name="autothumbnail_enabled" checked>
+    <label class="form-check-label" for="autothumbnail_enabled">Buat thumbnail menarik secara otomatis setelah video selesai</label>
+</div>
+
+<hr>
+<h5><i class="bi bi-scissors me-2 text-primary"></i>Potong Video Awal (Opsional)</h5>
+<p class="small text-muted">Potong bagian video yang tidak diinginkan sebelum proses lainnya berjalan. Biarkan kosong untuk menggunakan seluruh durasi video.</p>
+<div class="row gx-3 gy-2">
+    <div class="col-md-6">
+        <label class="form-label-sm" for="video_trim_start">Mulai Dari:</label>
+        <input type="text" class="form-control form-control-sm" name="video_trim_start" id="video_trim_start" placeholder="JJ:MM:DD atau detik (cth: 01:23)">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label-sm" for="video_trim_end">Selesai Pada:</label>
+        <input type="text" class="form-control form-control-sm" name="video_trim_end" id="video_trim_end" placeholder="JJ:MM:DD atau detik (cth: 05:40)">
+    </div>
+</div>

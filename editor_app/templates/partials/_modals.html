@@ -1,0 +1,44 @@
+<!-- editor_app/templates/partials/_modals.html -->
+
+<!-- Modal untuk Hasil Pencarian SoundCloud -->
+<div class="modal fade" id="soundcloud-search-results-modal" tabindex="-1" aria-labelledby="soundcloudModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="soundcloudModalLabel"><i class="bi bi-soundcloud me-2"></i>Hasil Pencarian SoundCloud</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="soundcloud-search-results-body-content">
+                <p class="text-center text-muted p-4">Masukkan kata kunci dan klik cari.</p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="soundcloud-search-prev-page-button" disabled>
+                    <i class="bi bi-arrow-left-short"></i> Sebelumnya
+                </button>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-light text-dark px-3 py-2">
+                        Halaman <span id="soundcloud-search-current-page-number" class="fw-bold">1</span>
+                    </span>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="soundcloud-search-next-page-button" aria-label="Halaman berikutnya">
+                    <span>Berikutnya</span> <i class="bi bi-arrow-right-short"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal untuk Preview Video Sumber -->
+<div class="modal fade" id="videoPreviewModal" tabindex="-1" aria-labelledby="videoPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-truncate" id="videoPreviewModalLabel">Preview Video</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 bg-dark text-center">
+                <video id="videoPreviewPlayer" class="w-100" controls autoplay muted playsinline style="max-height: 85vh;"></video>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1925 @@
+/* Professional Dark Glass Theme - Tema Gelap Profesional dengan Efek Liquid Glass */
+
+:root {
+    /* Professional Dark Color Palette */
+    --primary-color: #6366f1;
+    --primary-hover: #818cf8;
+    --secondary-color: #6c757d;
+    --accent-color: #10b981;
+
+    /* Dark Background Variations */
+    --bg-primary: #0f0f23;
+    --bg-secondary: #1a1a2e;
+    --bg-tertiary: #16213e;
+    --bg-card: rgba(26, 26, 46, 0.8);
+
+    /* Glass Effect Variables */
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-border-strong: rgba(255, 255, 255, 0.2);
+    --glass-blur: 20px;
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+
+    /* Text Colors */
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    /* Animations */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* Force Dark Theme */
+html {
+    background: var(--bg-primary) !important;
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%) !important;
+    background-attachment: fixed;
+    color: var(--text-primary) !important;
+    min-height: 100vh;
+}
+
+/* Enhanced Card Glassmorphism */
+.card {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(var(--glass-blur)) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--glass-shadow) !important;
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.card:hover {
+    border-color: var(--glass-border-strong) !important;
+    box-shadow: 0 12px 40px rgba(99, 102, 241, 0.15) !important;
+    transform: translateY(-2px);
+}
+
+.card:hover::before {
+    opacity: 1;
+}
+
+/* Card Headers and Footers */
+.card-header, .card-footer {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(10px);
+}
+
+.card-footer {
+    border-top: 1px solid var(--glass-border) !important;
+    border-bottom: none !important;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+    border-bottom: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    padding: 4px;
+}
+
+.nav-tabs .nav-link {
+    border: none !important;
+    border-radius: 8px !important;
+    color: var(--text-secondary) !important;
+    background: transparent !important;
+    transition: all var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-tabs .nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+    transition: all var(--transition-normal);
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.nav-tabs .nav-link:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--text-primary) !important;
+}
+
+.nav-tabs .nav-link.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.nav-tabs .nav-link.active::before {
+    width: 100%;
+}
+
+/* Tab Effects */
+.nav-tabs .nav-link.active {
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    border-radius: 10px !important;
+    transition: all var(--transition-fast);
+    backdrop-filter: blur(10px);
+}
+
+.form-control:focus, .form-select:focus {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    position: relative;
+    overflow: hidden;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25);
+}
+
+/* Buttons with Glass Effects */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)) !important;
+    border: 1px solid var(--primary-color) !important;
+    border-radius: 10px !important;
+    color: white !important;
+    font-weight: 500 !important;
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left var(--transition-slow);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 15px 35px rgba(99, 102, 241, 0.5) !important;
+    animation: buttonPulse 0.6s ease-in-out;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+/* Enhanced Button Animation */
+@keyframes buttonPulse {
+    0% {
+        transform: translateY(-3px) scale(1.05);
+    }
+    25% {
+        transform: translateY(-1px) scale(1.08);
+    }
+    50% {
+        transform: translateY(-4px) scale(1.06);
+    }
+    75% {
+        transform: translateY(-2px) scale(1.07);
+    }
+    100% {
+        transform: translateY(-3px) scale(1.05);
+    }
+}
+
+.btn-outline-secondary {
+    background: transparent !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+    border-radius: 10px !important;
+    transition: all var(--transition-normal);
+}
+
+.btn-outline-secondary:hover {
+    background: var(--glass-bg) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+}
+
+/* List Group Items */
+.list-group-item {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    transition: all var(--transition-fast);
+}
+
+.list-group-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--glass-border-strong) !important;
+}
+
+/* Modals */
+.modal-content {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(var(--glass-blur)) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4) !important;
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--glass-border) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+
+/* Alerts */
+.alert {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+    border-radius: 12px !important;
+}
+
+/* Progress Bars */
+.progress {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color)) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* Bootstrap Components Dark Theme */
+.popover {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+.popover-header {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.popover-body {
+    color: var(--text-primary) !important;
+}
+
+.tooltip-inner {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: var(--bg-tertiary) !important;
+}
+
+.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: var(--bg-tertiary) !important;
+}
+
+.tooltip.bs-tooltip-start .tooltip-arrow::before {
+    border-left-color: var(--bg-tertiary) !important;
+}
+
+.tooltip.bs-tooltip-end .tooltip-arrow::before {
+    border-right-color: var(--bg-tertiary) !important;
+}
+
+.toast {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.toast-header {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.badge {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    color: white !important;
+}
+
+.badge-secondary {
+    background: var(--secondary-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.input-group-text {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.pagination .page-link {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.pagination .page-link:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+.breadcrumb {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(10px);
+}
+
+.breadcrumb-item {
+    color: var(--text-secondary) !important;
+}
+
+.breadcrumb-item.active {
+    color: var(--text-primary) !important;
+}
+
+.breadcrumb-item a {
+    color: var(--primary-color) !important;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-hover) !important;
+}
+
+/* Chat and Message Components */
+.chat-box, .message-box, .chat-container {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.message-bubble {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.message-input {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.message-input:focus {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+/* Custom Scrollbar for Dropdowns and Chat */
+.dropdown-menu::-webkit-scrollbar,
+.chat-box::-webkit-scrollbar,
+.message-box::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dropdown-menu::-webkit-scrollbar-track,
+.chat-box::-webkit-scrollbar-track,
+.message-box::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb,
+.chat-box::-webkit-scrollbar-thumb,
+.message-box::-webkit-scrollbar-thumb {
+    background: var(--glass-border-strong);
+    border-radius: 3px;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb:hover,
+.chat-box::-webkit-scrollbar-thumb:hover,
+.message-box::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Tables */
+.table {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.table thead th {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.table tbody tr {
+    transition: all var(--transition-fast);
+}
+
+.table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Additional Bootstrap Components */
+.accordion {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(10px);
+}
+
+.accordion-button {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.accordion-button:not(.collapsed) {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    color: var(--text-primary) !important;
+    box-shadow: inset 0 -1px 0 var(--glass-border);
+}
+
+.accordion-body {
+    background: rgba(255, 255, 255, 0.01) !important;
+    color: var(--text-primary) !important;
+    border-top: 1px solid var(--glass-border) !important;
+}
+
+.list-group-item {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    transition: all var(--transition-fast);
+}
+
+.list-group-item:hover, .list-group-item:focus {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--glass-border-strong) !important;
+    color: var(--text-primary) !important;
+}
+
+.list-group-item.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.alert {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+    border-radius: 12px !important;
+}
+
+.alert-primary {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(99, 102, 241, 0.2)) !important;
+    border-color: #10b981 !important;
+    color: var(--text-primary) !important;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(99, 102, 241, 0.2)) !important;
+    border-color: #ef4444 !important;
+    color: var(--text-primary) !important;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(99, 102, 241, 0.2)) !important;
+    border-color: #f59e0b !important;
+    color: var(--text-primary) !important;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.2)) !important;
+    border-color: #06b6d4 !important;
+    color: var(--text-primary) !important;
+}
+
+/* Custom Components */
+.modal-dialog {
+    backdrop-filter: blur(10px);
+}
+
+.modal-backdrop {
+    background: rgba(0, 0, 0, 0.6) !important;
+    backdrop-filter: blur(5px);
+}
+
+.offcanvas {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(20px);
+    color: var(--text-primary) !important;
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid var(--glass-border) !important;
+}
+
+.nav-pills .nav-link {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.nav-pills .nav-link.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Form Validation States */
+.is-valid {
+    border-color: #10b981 !important;
+    background-image: none !important;
+}
+
+.is-invalid {
+    border-color: #ef4444 !important;
+    background-image: none !important;
+}
+
+.valid-feedback {
+    color: #10b981 !important;
+}
+
+.invalid-feedback {
+    color: #ef4444 !important;
+}
+
+/* Custom scrollbar for all components */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--glass-border-strong);
+    border-radius: 4px;
+    transition: all var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Selection styling */
+::selection {
+    background: rgba(99, 102, 241, 0.3) !important;
+    color: var(--text-primary) !important;
+}
+
+::-moz-selection {
+    background: rgba(99, 102, 241, 0.3) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Comprehensive Dark Theme Override */
+* {
+    border-color: var(--glass-border) !important;
+}
+
+/* Force all backgrounds to be dark */
+div, section, article, aside, nav, header, footer, main,
+.card, .container, .row, .col, .modal, .dropdown, .popover,
+.alert, .badge, .btn, .form-control, .input-group, .list-group,
+.accordion, .breadcrumb, .pagination, .progress, .table,
+.tab-content, .tab-pane, .collapse, .offcanvas,
+.chat-box, .message-box, .tooltip, .toast {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all text to be light */
+h1, h2, h3, h4, h5, h6, p, span, div, label, small,
+.text-muted, .text-secondary, .form-text {
+    color: var(--text-primary) !important;
+}
+
+/* Override any white backgrounds */
+.bg-white, .bg-light {
+    background: var(--glass-bg) !important;
+    background-image: none !important;
+}
+
+/* Override any light text colors */
+.text-dark, .text-muted {
+    color: var(--text-secondary) !important;
+}
+
+/* Force all borders to be glass style */
+.border, .border-top, .border-bottom, .border-left, .border-right {
+    border-color: var(--glass-border) !important;
+}
+
+/* Force all buttons to have dark styling */
+.btn-light, .btn-outline-light, .btn-secondary {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.btn-light:hover, .btn-outline-light:hover, .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+}
+
+/* Additional button states */
+.btn-light:disabled, .btn-outline-light:disabled, .btn-secondary:disabled {
+    background: var(--secondary-color) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-light:focus, .btn-outline-light:focus, .btn-secondary:focus {
+    background: var(--glass-bg) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+/* Specific Bootstrap component fixes */
+.dropdown-menu, .dropdown-menu.show, .dropdown-menu.show *,
+.dropdown-item, .dropdown-item *, .dropdown-header, .dropdown-divider {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all form controls to be dark */
+.form-control, .form-select, input, textarea, select {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.form-control:focus, .form-select:focus {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+/* Force all dropdowns to be dark */
+.dropdown-menu, .dropdown-item {
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+}
+
+.dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--primary-color) !important;
+}
+
+/* Force all modals to be dark */
+.modal-content, .modal-header, .modal-footer, .modal-body {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all tooltips and popovers to be dark */
+.tooltip-inner, .popover, .popover-header, .popover-body {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all alerts to be dark */
+.alert {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all badges to be dark */
+.badge {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    color: white !important;
+}
+
+/* Force all cards to be glassmorphism */
+.card, .card-header, .card-footer, .card-body {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Force all navs to be dark */
+.nav, .nav-link, .nav-tabs, .nav-pills {
+    background: transparent !important;
+    border-color: var(--glass-border) !important;
+}
+
+.nav-link {
+    color: var(--text-secondary) !important;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--primary-color) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Force all tables to be dark */
+.table, .table th, .table td {
+    background: transparent !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all list groups to be dark */
+.list-group, .list-group-item {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all progress bars to be dark */
+.progress {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid var(--glass-border) !important;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color)) !important;
+}
+
+/* Force all breadcrumbs to be dark */
+.breadcrumb, .breadcrumb-item {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all pagination to be dark */
+.pagination .page-link {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all accordions to be dark */
+.accordion, .accordion-button, .accordion-body {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force all offcanvas to be dark */
+.offcanvas, .offcanvas-header, .offcanvas-body {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Specific Font Dropdown Fixes */
+.font-dropdown, .font-dropdown * {
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--glass-border) !important;
+}
+
+.font-dropdown .dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--primary-color) !important;
+}
+
+/* Chat related components */
+.chat-container, .chat-messages, .chat-input-area,
+.message-list, .message-item, .message-content,
+.chat-box, .chat-input, .message-input,
+.message-bubble, .chat-message, .chat-area,
+.message-container, .chat-wrapper, .message-wrapper {
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--glass-border) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+.message-input, .chat-input, input[type="text"].chat-input,
+input[type="text"].message-input, textarea.chat-input,
+textarea.message-input {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px) !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.message-input:focus, .chat-input:focus,
+input[type="text"].chat-input:focus, input[type="text"].message-input:focus,
+textarea.chat-input:focus, textarea.message-input:focus {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+.message-bubble, .chat-message, .message-item {
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 12px !important;
+    padding: 0.75rem !important;
+    margin: 0.25rem 0 !important;
+}
+
+.message-bubble.user, .chat-message.user {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.message-bubble.bot, .chat-message.bot {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Bootstrap 5 specific overrides */
+.dropdown-toggle::after {
+    border-color: var(--text-primary) transparent transparent transparent !important;
+}
+
+.form-select {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.form-select option {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Remove any remaining white backgrounds with higher specificity */
+[style*="background: white"],
+[style*="background: #fff"],
+[style*="background: #ffffff"],
+[style*="background-color: white"],
+[style*="background-color: #fff"],
+[style*="background-color: #ffffff"],
+div[style*="background: white"],
+div[style*="background: #fff"],
+div[style*="background: #ffffff"],
+section[style*="background: white"],
+section[style*="background: #fff"],
+section[style*="background: #ffffff"],
+input[style*="background: white"],
+input[style*="background: #fff"],
+input[style*="background: #ffffff"],
+textarea[style*="background: white"],
+textarea[style*="background: #fff"],
+textarea[style*="background: #ffffff"],
+select[style*="background: white"],
+select[style*="background: #fff"],
+select[style*="background: #ffffff"],
+.form-control[style*="background: white"],
+.form-select[style*="background: white"],
+.dropdown-menu[style*="background: white"],
+.chat-box[style*="background: white"],
+.message-box[style*="background: white"] {
+    background: var(--glass-bg) !important;
+    background-image: none !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Remove any remaining light text */
+[style*="color: black"],
+[style*="color: #000"],
+[style*="color: #000000"],
+[style*="color: dark"],
+[style*="color: gray"],
+[style*="color: grey"] {
+    color: var(--text-primary) !important;
+}
+
+/* Force all shadows to be dark theme compatible */
+* {
+    box-shadow: none !important;
+}
+
+.card, .modal-content, .dropdown-menu {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Ensure all text inputs are dark */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="tel"], input[type="url"],
+input[type="search"], input[type="date"], input[type="time"],
+input[type="datetime-local"], textarea {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+input::placeholder, textarea::placeholder {
+    color: var(--text-muted) !important;
+}
+
+/* Form Control States */
+.form-control:disabled, .form-select:disabled {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Button States */
+.btn:disabled, .btn.disabled {
+    background: var(--secondary-color) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.btn:disabled:hover, .btn.disabled:hover {
+    background: var(--secondary-color) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Checkbox and Radio Buttons */
+.form-check-input {
+    background: var(--glass-bg) !important;
+    border: 2px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+    width: 1.2em !important;
+    height: 1.2em !important;
+    margin-top: 0.15em !important;
+}
+
+.form-check-input:checked {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+.form-check-input:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+.form-check-input:disabled {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.form-check-input:disabled:checked {
+    background: var(--secondary-color) !important;
+    border-color: var(--secondary-color) !important;
+}
+
+.form-check-label {
+    color: var(--text-primary) !important;
+    cursor: pointer;
+}
+
+.form-check-label:disabled {
+    color: var(--text-muted) !important;
+    cursor: not-allowed;
+}
+
+/* Switch/Toggle Components */
+.form-switch .form-check-input {
+    width: 2.5em !important;
+    height: 1.3em !important;
+    margin-left: 0 !important;
+    background-image: none !important;
+    background: var(--glass-bg) !important;
+    border: 2px solid var(--glass-border) !important;
+    border-radius: 2em !important;
+    transition: all var(--transition-normal);
+}
+
+.form-switch .form-check-input:checked {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border-color: var(--primary-color) !important;
+}
+
+.form-switch .form-check-input:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+.form-switch .form-check-input:disabled {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Input Group Addons */
+.input-group-text {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px);
+}
+
+.input-group-text:disabled {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    opacity: 0.6;
+}
+
+/* Range Input */
+.form-range {
+    background: transparent !important;
+}
+
+.form-range::-webkit-slider-thumb {
+    background: var(--primary-color) !important;
+    border: 2px solid var(--glass-border) !important;
+}
+
+.form-range::-webkit-slider-thumb:hover {
+    background: var(--primary-hover) !important;
+}
+
+.form-range::-webkit-slider-runnable-track {
+    background: var(--glass-border) !important;
+    border: 1px solid var(--glass-border) !important;
+}
+
+.form-range::-moz-range-thumb {
+    background: var(--primary-color) !important;
+    border: 2px solid var(--glass-border) !important;
+}
+
+.form-range::-moz-range-track {
+    background: var(--glass-border) !important;
+    border: 1px solid var(--glass-border) !important;
+}
+
+/* File Input */
+.form-control[type="file"] {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.form-control[type="file"]::-webkit-file-upload-button {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border: none !important;
+    color: white !important;
+    border-radius: 6px;
+    padding: 0.375rem 0.75rem;
+}
+
+.form-control[type="file"]::-ms-browse {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border: none !important;
+    color: white !important;
+    border-radius: 6px;
+    padding: 0.375rem 0.75rem;
+}
+
+/* Floating Labels */
+.form-floating > label {
+    color: var(--text-secondary) !important;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: var(--primary-color) !important;
+}
+
+/* Validation States */
+.is-valid {
+    border-color: #10b981 !important;
+    background-image: none !important;
+}
+
+.is-valid:focus {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.25) !important;
+}
+
+.is-invalid {
+    border-color: #ef4444 !important;
+    background-image: none !important;
+}
+
+.is-invalid:focus {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 0.25rem rgba(239, 68, 68, 0.25) !important;
+}
+
+.valid-feedback {
+    color: #10b981 !important;
+    display: block;
+}
+
+.invalid-feedback {
+    color: #ef4444 !important;
+    display: block;
+}
+
+/* Custom checkbox styling for better visibility */
+.form-check-input[type="checkbox"] {
+    background: var(--glass-bg) !important;
+    border: 2px solid var(--glass-border) !important;
+    border-radius: 4px !important;
+}
+
+.form-check-input[type="checkbox"]:checked {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border-color: var(--primary-color) !important;
+    position: relative;
+}
+
+.form-check-input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+/* Radio button styling */
+.form-check-input[type="radio"] {
+    background: var(--glass-bg) !important;
+    border: 2px solid var(--glass-border) !important;
+    border-radius: 50% !important;
+}
+
+.form-check-input[type="radio"]:checked {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border-color: var(--primary-color) !important;
+    position: relative;
+}
+
+.form-check-input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+}
+
+/* Additional Form Enhancements */
+.form-control:read-only {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.form-control[readonly]:focus {
+    border-color: var(--glass-border) !important;
+    box-shadow: none !important;
+}
+
+/* Button Group Styling */
+.btn-group .btn {
+    border-color: var(--glass-border) !important;
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+}
+
+.btn-group .btn:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+    z-index: 1;
+}
+
+.btn-group .btn.active {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color)) !important;
+    border-color: var(--primary-color) !important;
+    color: white !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+/* Input Group Enhancements */
+.input-group .btn, .input-group-text {
+    border-color: var(--glass-border) !important;
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+.input-group .btn:hover, .input-group-text:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--primary-color) !important;
+}
+
+.input-group .btn:disabled, .input-group-text:disabled {
+    background: var(--secondary-color) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    opacity: 0.5;
+}
+
+/* Input group focus states */
+.input-group:focus-within .btn,
+.input-group:focus-within .input-group-text {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+/* Specific Input Group Fixes */
+.input-group .form-control:focus,
+.input-group .form-select:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+}
+
+.input-group .form-control,
+.input-group .form-select {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+/* Dropdown Button States */
+.dropdown-toggle:disabled {
+    background: var(--secondary-color) !important;
+    border-color: var(--glass-border) !important;
+    color: var(--text-muted) !important;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dropdown-toggle:disabled::after {
+    border-color: var(--text-muted) transparent transparent transparent !important;
+}
+
+/* Form Control Size Variations */
+.form-control-sm {
+    font-size: 0.875rem !important;
+    padding: 0.25rem 0.5rem !important;
+}
+
+.form-control-lg {
+    font-size: 1.125rem !important;
+    padding: 0.75rem 1rem !important;
+}
+
+.form-select-sm {
+    font-size: 0.875rem !important;
+    padding: 0.25rem 1.75rem 0.25rem 0.5rem !important;
+}
+
+.form-select-lg {
+    font-size: 1.125rem !important;
+    padding: 0.75rem 2rem 0.75rem 1rem !important;
+}
+
+/* Custom Switch Styling */
+.form-switch .form-check-input {
+    background-image: none !important;
+}
+
+.form-switch .form-check-input::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    transition: all var(--transition-normal);
+    z-index: 1;
+}
+
+.form-switch .form-check-input:checked::before {
+    transform: translateX(20px);
+    background: white;
+}
+
+.form-switch .form-check-input:disabled::before {
+    background: var(--text-muted);
+}
+
+/* Better focus visibility */
+.form-check-input:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+/* Loading states for form elements */
+.form-control.loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.form-control.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--glass-border);
+    border-top: 2px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* Error states with better visibility */
+.form-control.is-invalid {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 0.25rem rgba(239, 68, 68, 0.25) !important;
+}
+
+.form-control.is-valid {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Checkbox and Radio sizing fixes */
+.form-check-input[type="checkbox"],
+.form-check-input[type="radio"] {
+    flex-shrink: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* Ensure all form labels are visible */
+.form-label {
+    color: var(--text-primary) !important;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-label.disabled {
+    color: var(--text-muted) !important;
+    cursor: not-allowed;
+}
+
+/* Help text styling */
+.form-text {
+    color: var(--text-secondary) !important;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Navbar Enhancement */
+.navbar, .navbar *, .navbar-brand, .navbar-nav, .navbar-text {
+    background: rgba(15, 15, 35, 0.95) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3) !important;
+    color: var(--text-primary) !important;
+}
+
+.navbar .navbar-nav .nav-link {
+    color: var(--text-secondary) !important;
+    transition: all var(--transition-fast);
+}
+
+.navbar .navbar-nav .nav-link:hover,
+.navbar .navbar-nav .nav-link:focus {
+    color: var(--primary-color) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.navbar .navbar-nav .nav-link.active {
+    color: var(--primary-color) !important;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+}
+
+/* Jumbotron and Hero sections */
+.jumbotron, .hero-section, .header-section {
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 1px solid var(--glass-border) !important;
+}
+
+/* Card deck and grid fixes */
+.card-deck .card, .card-group .card {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(20px) !important;
+}
+
+/* Additional form control fixes */
+.form-floating .form-control:focus,
+.form-floating .form-control:not(:placeholder-shown) {
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+}
+
+.form-floating .form-control:focus ~ label {
+    color: var(--primary-color) !important;
+}
+
+/* Dropdown Menus */
+.dropdown-menu {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dropdown-item {
+    color: var(--text-primary) !important;
+    transition: all var(--transition-fast);
+}
+
+.dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--primary-color) !important;
+}
+
+/* Enhanced Dropdown Styling */
+.dropdown-menu, .dropdown-menu.show {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+    padding: 0.5rem 0;
+}
+
+.dropdown-menu, .dropdown-menu *,
+.dropdown-item, .dropdown-item *,
+.dropdown-header, .dropdown-divider {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+.dropdown-menu .dropdown-item {
+    color: var(--text-primary) !important;
+    padding: 0.75rem 1.5rem;
+    transition: all var(--transition-fast);
+    font-weight: 400;
+}
+
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--primary-color) !important;
+}
+
+.dropdown-menu .dropdown-item.active,
+.dropdown-menu .dropdown-item:active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    color: var(--text-primary) !important;
+}
+
+.dropdown-menu .dropdown-divider {
+    border-top-color: var(--glass-border) !important;
+    margin: 0.5rem 0;
+}
+
+.dropdown-menu .dropdown-header {
+    color: var(--text-secondary) !important;
+    font-weight: 600;
+    padding: 0.5rem 1.5rem;
+    margin-bottom: 0;
+    background: transparent !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+}
+
+.dropdown-item {
+    color: var(--text-primary) !important;
+    padding: 0.75rem 1.5rem;
+    transition: all var(--transition-fast);
+    font-weight: 400;
+}
+
+.dropdown-item:hover, .dropdown-item:focus {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--primary-color) !important;
+}
+
+.dropdown-item.active, .dropdown-item:active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(16, 185, 129, 0.2)) !important;
+    color: var(--text-primary) !important;
+}
+
+.dropdown-divider {
+    border-top-color: var(--glass-border) !important;
+    margin: 0.5rem 0;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--glass-border-strong);
+    border-radius: 4px;
+    transition: all var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Loading Spinners */
+.spinner-border {
+    color: var(--primary-color) !important;
+}
+
+/* Custom Utilities */
+.glass-effect {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(var(--glass-blur)) !important;
+    border-radius: 12px !important;
+}
+
+.text-glow {
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+}
+
+.shadow-glow {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3) !important;
+}
+
+/* Enhanced Glass Effects */
+.liquid-glass {
+    position: relative;
+    overflow: hidden;
+}
+
+.liquid-glass::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg,
+        transparent,
+        rgba(255, 255, 255, 0.1),
+        rgba(99, 102, 241, 0.2),
+        rgba(16, 185, 129, 0.1),
+        transparent
+    );
+    transform: rotate(45deg);
+    animation: liquid-shimmer 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes liquid-shimmer {
+    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+}
+
+/* Glass Effects */
+.breathing-glass {
+    animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 32px rgba(99, 102, 241, 0.1);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 12px 40px rgba(99, 102, 241, 0.2);
+    }
+}
+
+/* Pulsing Border Effect */
+.pulsing-border {
+    position: relative;
+}
+
+.pulsing-border::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color), var(--primary-color));
+    border-radius: inherit;
+    z-index: -1;
+    animation: border-pulse 2s ease-in-out infinite;
+    opacity: 0;
+}
+
+@keyframes border-pulse {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.6; }
+}
+
+/* Gradient Text Effect */
+.gradient-text {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
+}
+
+@keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Enhanced Button Effects */
+.btn-glass {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(16, 185, 129, 0.3)) !important;
+    border: 1px solid var(--glass-border-strong) !important;
+    backdrop-filter: blur(20px) !important;
+    transition: all var(--transition-slow);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-glass:hover {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.5), rgba(16, 185, 129, 0.5)) !important;
+    box-shadow: 0 15px 35px rgba(99, 102, 241, 0.4) !important;
+}
+
+/* Final comprehensive overrides for any remaining white elements */
+.bg-white, .bg-light, .text-bg-light,
+[class*="bg-white"], [class*="bg-light"],
+[style*="background-color: rgb(255, 255, 255)"],
+[style*="background-color: rgba(255, 255, 255"],
+[style*="background: rgb(255, 255, 255)"],
+[style*="background: rgba(255, 255, 255"],
+div.bg-white, div.bg-light, section.bg-white, section.bg-light,
+input.bg-white, input.bg-light, textarea.bg-white, textarea.bg-light,
+select.bg-white, select.bg-light, .form-control.bg-white, .form-select.bg-white {
+    background: var(--glass-bg) !important;
+    background-image: none !important;
+    color: var(--text-primary) !important;
+    border-color: var(--glass-border) !important;
+}
+
+/* Force all text to be light colored */
+.text-dark, .text-muted, .text-secondary,
+[class*="text-dark"], [class*="text-muted"],
+[style*="color: rgb(0, 0, 0)"], [style*="color: rgba(0, 0, 0"],
+[style*="color: #000"], [style*="color: #000000"],
+div.text-dark, div.text-muted, span.text-dark, span.text-muted,
+label.text-dark, label.text-muted, small.text-dark, small.text-muted {
+    color: var(--text-primary) !important;
+}
+
+/* Additional specific element targeting */
+input, textarea, select, .form-control, .form-select,
+.dropdown-menu, .dropdown-item, .chat-box, .message-box,
+.card, .modal-content, .navbar, .nav, .breadcrumb,
+.alert, .badge, .btn, .progress, .table, .accordion,
+.toast, .tooltip, .popover, .offcanvas {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+/* Force dark theme on all containers and layouts */
+.container, .container-fluid, .row, .col, .col-*,
+.d-flex, .d-inline-flex, .justify-content-*, .align-items-*,
+.mx-*, .my-*, .mt-*, .mb-*, .ms-*, .me-*, .p-*, .m-* {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+/* Utility Animations */
+.float-animation {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Glowing Focus Effect */
+.glow-focus:focus {
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.5),
+                0 0 20px rgba(99, 102, 241, 0.3) !important;
+    border-color: var(--primary-color) !important;
+}
+
+/* Enhanced Button Animations for All Button Types */
+.btn {
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+/* Success Button Animation */
+.btn-success {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    border: none !important;
+}
+
+.btn-success:hover {
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4) !important;
+}
+
+/* Danger Button Animation */
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    border: none !important;
+}
+
+.btn-danger:hover {
+    box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4) !important;
+}
+
+/* Warning Button Animation */
+.btn-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    border: none !important;
+}
+
+.btn-warning:hover {
+    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4) !important;
+}
+
+/* Info Button Animation */
+.btn-info {
+    background: linear-gradient(135deg, #06b6d4, #0891b2) !important;
+    border: none !important;
+}
+
+.btn-info:hover {
+    box-shadow: 0 10px 30px rgba(6, 182, 212, 0.4) !important;
+}
+
+/* Rainbow Shimmer Effect */
+.rainbow-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.rainbow-shimmer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255, 0, 128, 0.4),
+        rgba(0, 255, 255, 0.4),
+        rgba(255, 255, 0, 0.4),
+        transparent
+    );
+    animation: rainbow-move 2s linear infinite;
+    z-index: 1;
+}
+
+@keyframes rainbow-move {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 1rem;
+        border-radius: 12px !important;
+    }
+
+    .nav-tabs {
+        flex-direction: column;
+    }
+
+    .nav-tabs .nav-link {
+        margin-bottom: 2px;
+        border-radius: 8px !important;
+    }
+}
+
+/* Animation for page load */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+.card:nth-child(5) { animation-delay: 0.5s; }

@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+{% block title %}Pengaturan Konfigurasi Sistem{% endblock %}
+
+{% block head_styles %}
+<style>
+    .config-category-card { margin-bottom: 2rem; }
+    .config-item { padding-bottom: 1rem; border-bottom: 1px solid var(--bs-border-color-translucent); }
+    .config-item:last-child { border-bottom: none; padding-bottom: 0;}
+    .config-item label.main-label { font-weight: 600; }
+    .config-item .form-text { font-size: 0.8rem; }
+    .secret-field-placeholder { font-style: italic; background-color: var(--bs-tertiary-bg); }
+    .value-type-badge { font-size: 0.7em; }
+</style>
+{% endblock %}
+
+{% block content_header %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-sliders2 text-primary me-2"></i>Pengaturan Aplikasi</h1>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="alert alert-info shadow-sm"><h4 class="alert-heading"><i class="bi bi-info-circle-fill"></i> Informasi Penting</h4><p>Perubahan di halaman ini akan menimpa konfigurasi dari file atau environment variables. Beberapa perubahan mungkin memerlukan <strong>restart manual</strong> dari aplikasi dan/atau worker Celery agar dapat diterapkan sepenuhnya.</p></div>
+
+    <form method="POST" action="{{ url_for('admin.manage_config_settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% for category in categories %}
+        <div class="card shadow-sm config-category-card">
+            <div class="card-header bg-light"><h5 class="mb-0 text-primary"><i class="bi bi-tags-fill me-2"></i> Kategori: {{ category }}</h5></div>
+            <div class="card-body p-4">
+                {% for config in configs_by_category[category] %}
+                <div class="config-item mb-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <label for="config_{{ config.key }}" class="main-label form-label mb-0">{{ config.key | replace('_', ' ') | title }} {% if config.is_secret %}<i class="bi bi-key-fill text-warning ms-1" title="Nilai Rahasia"></i>{% endif %} {% if config.requires_restart %}<i class="bi bi-arrow-repeat text-danger ms-1" title="Memerlukan Restart: {{ config.requires_restart }}"></i>{% endif %}</label>
+                            <p class="form-text">{{ config.description }}</p>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="input-group input-group-sm">
+                                {% if not config.editable_by_admin %}
+                                    <input type="text" class="form-control form-control-sm" value="{{ config.get_actual_value() if config.get_actual_value() is not none else '' }}" disabled readonly>
+                                {% elif config.key == 'WHISPER_MODEL_SIZE' %}
+                                    <select class="form-select form-select-sm" id="config_{{ config.key }}" name="{{ config.key }}">
+                                        {% set whisper_sizes = ['tiny', 'base', 'small', 'medium', 'large-v2', 'large-v3', 'distil-large-v2'] %}
+                                        {% for size in whisper_sizes %}
+                                        <option value="{{ size }}" {% if config.get_actual_value() == size %}selected{% endif %}>{{ size | title }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% elif config.key == 'DEFAULT_TTS_WARMUP_LANG' and tts_model_choices %}
+                                     <select class="form-select form-select-sm" id="config_{{ config.key }}" name="{{ config.key }}">
+                                        {% for choice in tts_model_choices %}<option value="{{ choice.code }}" {% if config.get_actual_value() == choice.code %}selected{% endif %}>{{ choice.name }} ({{ choice.code }})</option>{% endfor %}
+                                    </select>
+                                {% elif config.value_type == 'bool' %}
+                                    <select class="form-select form-select-sm" id="config_{{ config.key }}" name="{{ config.key }}">
+                                        <option value="true" {% if config.get_actual_value() %}selected{% endif %}>True (Aktif)</option>
+                                        <option value="false" {% if not config.get_actual_value() %}selected{% endif %}>False (Nonaktif)</option>
+                                    </select>
+                                {% elif config.is_secret %}
+                                    <input type="password" class="form-control form-control-sm" id="config_{{ config.key }}" name="{{ config.key }}" placeholder="Ubah jika perlu (biarkan kosong untuk tidak mengubah)" autocomplete="new-password">
+                                {% else %}
+                                    <input type="{{ 'number' if config.value_type in ['int', 'float'] else 'text' }}" class="form-control form-control-sm" id="config_{{ config.key }}" name="{{ config.key }}" value="{{ config.get_actual_value() if config.get_actual_value() is not none else '' }}" step="{{ 'any' if config.value_type == 'float' else '1' }}">
+                                {% endif %}
+                                <span class="input-group-text value-type-badge">{{ config.value_type | upper }}</span>
+                            </div>
+                            {% if config.requires_restart %}<small class="form-text text-danger mt-1"><i class="bi bi-exclamation-triangle-fill"></i> Perubahan memerlukan restart: <strong>{{ config.requires_restart.upper() }}</strong>.</small>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="mt-4 mb-5">
+            <button type="submit" class="btn btn-primary btn-lg px-5"><i class="bi bi-save2-fill me-2"></i>Simpan Semua Perubahan</button>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary btn-lg ms-2">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

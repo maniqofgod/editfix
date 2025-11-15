@@ -1,0 +1,234 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin - File Manager{% endblock %}
+
+{% block head_styles %}
+<style>
+    .file-icon {
+        width: 20px;
+        text-align: center;
+    }
+    .table-hover tbody tr:hover {
+        background-color: var(--bs-tertiary-bg);
+    }
+    .btn-delete {
+        color: var(--bs-danger);
+    }
+    .btn-delete:hover {
+        color: var(--bs-white);
+        background-color: var(--bs-danger);
+    }
+</style>
+{% endblock %}
+
+{% block content_header %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-folder-fill text-primary me-2"></i>File Manager (Instance Folder)</h1>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectAllCheckbox = document.getElementById('select-all-checkbox');
+    const itemCheckboxes = document.querySelectorAll('.item-checkbox');
+    const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+    const bulkDeleteForm = document.getElementById('bulk-delete-form');
+
+    function toggleDeleteButton() {
+        const anyChecked = Array.from(itemCheckboxes).some(cb => cb.checked);
+        bulkDeleteBtn.disabled = !anyChecked;
+    }
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function () {
+            itemCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            toggleDeleteButton();
+        });
+    }
+
+    itemCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function () {
+            if (!this.checked) {
+                selectAllCheckbox.checked = false;
+            } else {
+                // If all are checked, check the 'select all' checkbox
+                if (Array.from(itemCheckboxes).every(cb => cb.checked)) {
+                    selectAllCheckbox.checked = true;
+                }
+            }
+            toggleDeleteButton();
+        });
+    });
+
+    if (bulkDeleteForm) {
+        bulkDeleteForm.addEventListener('submit', function (e) {
+            const selectedCount = Array.from(itemCheckboxes).filter(cb => cb.checked).length;
+            if (selectedCount === 0) {
+                e.preventDefault();
+                alert('Pilih setidaknya satu item untuk dihapus.');
+                return;
+            }
+            if (!confirm(`Anda yakin ingin menghapus ${selectedCount} item yang dipilih? Tindakan ini tidak dapat dibatalkan.`)) {
+                e.preventDefault();
+            }
+        });
+    }
+    
+    // Initial state check
+    toggleDeleteButton();
+
+    // --- Preview Modal Logic ---
+    const previewModalEl = document.getElementById('previewModal');
+    const previewModal = new bootstrap.Modal(previewModalEl);
+    const previewModalTitle = document.getElementById('previewModalLabel');
+    const previewModalBody = document.getElementById('previewModalBody');
+    const previewRows = document.querySelectorAll('.preview-row');
+
+    previewRows.forEach(row => {
+        row.addEventListener('dblclick', function() {
+            const path = this.dataset.path;
+            const name = this.dataset.name;
+            const type = this.dataset.type;
+            const url = `{{ url_for('admin.file_manager_serve_file', path='') }}${path}`;
+
+            previewModalTitle.textContent = `Preview: ${name}`;
+            previewModalBody.innerHTML = ''; // Clear previous content
+
+            if (type === 'video') {
+                const video = document.createElement('video');
+                video.src = url;
+                video.className = 'img-fluid';
+                video.controls = true;
+                video.muted = false;
+                video.volume = 1.0;
+                previewModalBody.appendChild(video);
+                video.play(); // Start playing on open
+            } else if (type === 'audio') {
+                const audio = document.createElement('audio');
+                audio.src = url;
+                audio.controls = true;
+                previewModalBody.appendChild(audio);
+                audio.play(); // Start playing on open
+            }
+            
+            previewModal.show();
+        });
+    });
+
+    // Stop media when modal is closed
+    previewModalEl.addEventListener('hidden.bs.modal', function () {
+        previewModalBody.innerHTML = '';
+        previewModalTitle.textContent = 'Preview';
+    });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="alert alert-warning">
+        <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Perhatian</h4>
+        <p>Tindakan di halaman ini bersifat permanen. Menghapus file atau folder tidak dapat dibatalkan. Harap berhati-hati.</p>
+    </div>
+
+    <form id="bulk-delete-form" method="POST" action="{{ url_for('admin.file_manager_bulk_delete') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="current_path" value="{{ current_path }}">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('admin.file_manager') }}">instance</a></li>
+                        {% for part in path_parts %}
+                            {% set loop_path = '/'.join(path_parts[:loop.index]) %}
+                            <li class="breadcrumb-item"><a href="{{ url_for('admin.file_manager', path=loop_path) }}">{{ part }}</a></li>
+                        {% endfor %}
+                    </ol>
+                </nav>
+                <button type="submit" class="btn btn-danger btn-sm" id="bulk-delete-btn" disabled><i class="bi bi-trash-fill me-2"></i>Hapus yang Dipilih</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 1rem;"><input class="form-check-input" type="checkbox" id="select-all-checkbox"></th>
+                                <th scope="col" style="width: 3rem;"></th>
+                                <th scope="col">Nama</th>
+                                <th scope="col">Ukuran</th>
+                                <th scope="col">Tanggal Modifikasi</th>
+                                <th scope="col" class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            {% set file_ext = item.name.split('.')[-1]|lower %}
+                            {% set is_previewable = not item.is_dir and file_ext in ['mp4', 'webm', 'ogg', 'mp3', 'wav', 'flac', 'mov', 'avi', 'mkv'] %}
+                            <tr {% if is_previewable %}
+                                class="preview-row"
+                                data-path="{{ (current_path + '/' + item.name) if current_path else item.name }}" 
+                                data-name="{{ item.name }}" 
+                                data-type="{{ 'video' if file_ext in ['mp4', 'webm', 'ogg', 'mov', 'avi', 'mkv'] else 'audio' }}"
+                                title="Klik dua kali untuk preview"
+                                style="cursor: pointer;"
+                            {% endif %}>
+                                <td><input class="form-check-input item-checkbox" type="checkbox" name="selected_items" value="{{ item.name }}"></td>
+                                <td>
+                                    <i class="bi {{ 'bi-folder-fill text-warning' if item.is_dir else 'bi-file-earmark' }} file-icon"></i>
+                                </td>
+                                <td>
+                                    {% if item.is_dir %}
+                                        <a href="{{ url_for('admin.file_manager', path=(current_path + '/' + item.name) if current_path else item.name) }}"><strong>{{ item.name }}</strong></a>
+                                    {% else %}
+                                        <strong>{{ item.name }}</strong>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.size_human }}</td>
+                                <td>{{ item.modified_human }}</td>
+                                <td class="text-end">
+                                    {% if not item.is_dir %}
+                                    <a href="{{ url_for('admin.file_manager_edit', path=(current_path + '/' + item.name) if current_path else item.name) }}" class="btn btn-sm btn-outline-secondary" title="Edit {{ item.name }}">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    {% endif %}
+                                    <form method="POST" action="{{ url_for('admin.file_manager_delete') }}" onsubmit="return confirm('Anda yakin ingin menghapus \'{{ item.name }}\'? Tindakan ini tidak dapat dibatalkan.');" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="item_name" value="{{ item.name }}">
+                                        <input type="hidden" name="current_path" value="{{ current_path }}">
+                                        <button type="submit" class="btn btn-sm btn-delete" title="Hapus {{ item.name }}">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">Folder ini kosong.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Preview Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="previewModalLabel">Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center" id="previewModalBody">
+                    <!-- Player will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

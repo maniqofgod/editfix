@@ -1,0 +1,378 @@
+{% extends 'layout.html' %}
+
+{% block title %}Admin - Manajemen Kunci API{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Alert untuk feedback -->
+    <div id="alert-container"></div>
+    <div class="row">
+        <div class="col-lg-4 col-md-5">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Tambah Kunci API Baru</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2 mb-4">
+                        <a href="{{ url_for('admin.gemini_api_check') }}" class="btn btn-info">
+                            <i class="fas fa-search me-2"></i>Cek Status Gemini API
+                        </a>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin.add_api_key') }}" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label for="service_name" class="form-label">Layanan</label>
+                            <select class="form-select" id="service_name" name="service_name" required>
+                                <option value="GEMINI">Google Gemini</option>
+                                <option value="GOOGLE_TTS">Google Cloud TTS</option>
+                                <option value="GOOGLE_FONTS">Google Fonts</option>
+                                <option value="YOUTUBE_CLIENT_SECRETS">YouTube Client Secrets</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="key_name" class="form-label">Nama Kunci (untuk referensi)</label>
+                            <input type="text" class="form-control" id="key_name" name="key_name" placeholder="Contoh: Kunci Proyek Pribadi" required>
+                        </div>
+
+                        <!-- Input untuk Gemini -->
+                        <div class="mb-3" id="gemini-key-input-div">
+                            <label for="gemini_key_value" class="form-label">Kunci API Gemini</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="gemini_key_value" name="gemini_key_value" placeholder="AIzaSy...">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('gemini_key_value')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Pastikan kunci API memiliki akses ke Gemini AI API</div>
+                        </div>
+
+                        <!-- Input untuk Google Fonts -->
+                        <div class="mb-3 d-none" id="google_fonts-key-input-div">
+                            <label for="google_fonts_key_value" class="form-label">Kunci API Google Fonts</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="google_fonts_key_value" name="google_fonts_key_value" placeholder="AIzaSy...">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('google_fonts_key_value')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Kunci API untuk mengakses Google Fonts</div>
+                        </div>
+
+                        <!-- Input untuk Google TTS -->
+                        <div class="mb-3 d-none" id="tts-key-input-div">
+                            <label for="tts_json_file" class="form-label">File Kredensial JSON</label>
+                            <input class="form-control" type="file" id="tts_json_file" name="tts_json_file" accept=".json">
+                            <div class="form-text">Upload file kredensial JSON dari Google Cloud Console untuk Text-to-Speech API</div>
+                        </div>
+
+                        <!-- Input untuk YouTube Client Secrets -->
+                        <div class="mb-3 d-none" id="youtube-key-input-div">
+                            <label for="youtube_client_id" class="form-label">Client ID YouTube</label>
+                            <input type="text" class="form-control mb-2" id="youtube_client_id" name="youtube_client_id" placeholder="Masukkan Client ID">
+                            <div class="form-text">Dapat ditemukan di Google Cloud Console → APIs & Credentials → OAuth 2.0 Client IDs</div>
+
+                            <label for="youtube_client_secret" class="form-label">Client Secret YouTube</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="youtube_client_secret" name="youtube_client_secret" placeholder="Masukkan Client Secret">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('youtube_client_secret')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">Client Secret untuk autentikasi YouTube Data API v3</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100" id="submitBtn">
+                            <i class="fas fa-save me-2"></i>Tambah Kunci
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 col-md-7">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-key me-2"></i>Daftar Kunci API Tersimpan</h5>
+                </div>
+                <div class="card-body">
+                    {% if api_keys %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Layanan</th>
+                                    <th>Nama</th>
+                                    <th>Nilai Kunci</th>
+                                    <th>Status</th>
+                                    <th>Validasi</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for key in api_keys %}
+                                <tr>
+                                    <td><span class="badge bg-info">{{ key.service_name }}</span></td>
+                                    <td>{{ key.key_name }}</td>
+                                    <td><code>{{ key.key_value[:15] }}...</code></td>
+                                    <td>
+                                        {% if key.is_active %}
+                                            <span class="badge bg-success">Aktif</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Nonaktif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-info validate-btn" data-key-id="{{ key.id }}" data-service-name="{{ key.service_name }}">
+                                            <i class="fas fa-search me-1"></i>Validasi
+                                        </button>
+                                        <div id="validation-result-{{ key.id }}" class="mt-1" style="display: none;">
+                                            <small id="validation-text-{{ key.id }}"></small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('admin.toggle_api_key', key_id=key.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                {% if key.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('admin.delete_api_key', key_id=key.id) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kunci ini?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">Belum ada kunci API yang disimpan.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const serviceSelect = document.getElementById('service_name');
+    const geminiInputDiv = document.getElementById('gemini-key-input-div');
+    const ttsInputDiv = document.getElementById('tts-key-input-div');
+    const fontsInputDiv = document.getElementById('google_fonts-key-input-div');
+    const youtubeInputDiv = document.getElementById('youtube-key-input-div');
+
+    const geminiInput = document.getElementById('gemini_key_value');
+    const ttsInput = document.getElementById('tts_json_file');
+    const fontsInput = document.getElementById('google_fonts_key_value');
+    const youtubeClientIdInput = document.getElementById('youtube_client_id');
+    const youtubeClientSecretInput = document.getElementById('youtube_client_secret');
+
+    function toggleInputs() {
+        // Sembunyikan semua dan reset required
+        geminiInputDiv.classList.add('d-none');
+        ttsInputDiv.classList.add('d-none');
+        fontsInputDiv.classList.add('d-none');
+        youtubeInputDiv.classList.add('d-none');
+
+        geminiInput.required = false;
+        ttsInput.required = false;
+        fontsInput.required = false;
+        youtubeClientIdInput.required = false;
+        youtubeClientSecretInput.required = false;
+
+        // Tampilkan yang dipilih dan set required
+        if (serviceSelect.value === 'GEMINI') {
+            geminiInputDiv.classList.remove('d-none');
+            geminiInput.required = true;
+        } else if (serviceSelect.value === 'GOOGLE_TTS') {
+            ttsInputDiv.classList.remove('d-none');
+            ttsInput.required = true;
+        } else if (serviceSelect.value === 'GOOGLE_FONTS') {
+            fontsInputDiv.classList.remove('d-none');
+            fontsInput.required = true;
+        } else if (serviceSelect.value === 'YOUTUBE_CLIENT_SECRETS') {
+            youtubeInputDiv.classList.remove('d-none');
+            youtubeClientIdInput.required = true;
+            youtubeClientSecretInput.required = true;
+        }
+    }
+
+    serviceSelect.addEventListener('change', toggleInputs);
+    toggleInputs(); // Set initial state
+
+    // Handle form submission dengan AJAX untuk better UX
+    const form = document.querySelector('form[action*="add_api_key"]');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Show loading state
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Menyimpan...';
+            submitBtn.disabled = true;
+
+            // Create FormData
+            const formData = new FormData(form);
+
+            // Submit via AJAX
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Restore button
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+
+                // Show feedback
+                showAlert(data.success ? 'success' : 'danger',
+                         data.message || (data.success ? 'Kunci API berhasil ditambahkan' : 'Gagal menambahkan kunci API'));
+
+                if (data.success) {
+                    // Reset form
+                    form.reset();
+                    toggleInputs();
+
+                    // Reload page setelah 2 detik untuk menampilkan kunci baru
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                }
+            })
+            .catch(error => {
+                // Restore button
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+
+                // Show error
+                showAlert('danger', 'Terjadi kesalahan saat menyimpan kunci API');
+                console.error('Error:', error);
+            });
+        });
+    }
+});
+
+// Fungsi untuk menampilkan alert
+function showAlert(type, message) {
+    const alertContainer = document.getElementById('alert-container');
+    const alertId = 'alert-' + Date.now();
+
+    const alertHTML = `
+        <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+
+    alertContainer.insertAdjacentHTML('beforeend', alertHTML);
+
+    // Auto hide setelah 5 detik
+    setTimeout(() => {
+        const alert = document.getElementById(alertId);
+        if (alert) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// Fungsi untuk toggle visibility password
+function togglePasswordVisibility(inputId) {
+    const input = document.getElementById(inputId);
+    const button = input.nextElementSibling;
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        button.innerHTML = '<i class="fas fa-eye-slash"></i>';
+    } else {
+        input.type = 'password';
+        button.innerHTML = '<i class="fas fa-eye"></i>';
+    }
+}
+
+// Fungsi untuk validasi API key individual dengan event delegation
+function validateApiKey(keyId, serviceName) {
+    const button = document.querySelector(`[data-key-id="${keyId}"][data-service-name="${serviceName}"]`);
+    if (!button) return;
+
+    const originalText = button.innerHTML;
+
+    // Show loading state
+    button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Memeriksa...';
+    button.disabled = true;
+
+    // Hide previous result
+    const resultDiv = document.getElementById(`validation-result-${keyId}`);
+    const resultText = document.getElementById(`validation-text-${keyId}`);
+    if (resultDiv) resultDiv.style.display = 'none';
+
+    // Make AJAX request
+    const url = `/admin/api_keys/validate/${keyId}`;
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Restore button
+        button.innerHTML = originalText;
+        button.disabled = false;
+
+        // Show result
+        if (resultDiv && resultText) {
+            if (data.success) {
+                resultText.innerHTML = `<span class="badge bg-success"><i class="fas fa-check me-1"></i>${data.message}</span>`;
+                resultDiv.style.display = 'block';
+            } else {
+                resultText.innerHTML = `<span class="badge bg-danger"><i class="fas fa-times me-1"></i>${data.error || 'Validasi gagal'}</span>`;
+                resultDiv.style.display = 'block';
+            }
+
+            // Hide result after 5 seconds
+            setTimeout(() => {
+                if (resultDiv) resultDiv.style.display = 'none';
+            }, 5000);
+        }
+    })
+    .catch(error => {
+        // Restore button
+        button.innerHTML = originalText;
+        button.disabled = false;
+
+        // Show error
+        if (resultDiv && resultText) {
+            resultText.innerHTML = `<span class="badge bg-warning"><i class="fas fa-exclamation-triangle me-1"></i>Error: ${error.message || 'Kesalahan koneksi'}</span>`;
+            resultDiv.style.display = 'block';
+
+            // Hide result after 5 seconds
+            setTimeout(() => {
+                if (resultDiv) resultDiv.style.display = 'none';
+            }, 5000);
+        }
+    });
+}
+
+// Event delegation untuk tombol validasi
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('validate-btn') || e.target.closest('.validate-btn')) {
+        const button = e.target.classList.contains('validate-btn') ? e.target : e.target.closest('.validate-btn');
+        const keyId = button.getAttribute('data-key-id');
+        const serviceName = button.getAttribute('data-service-name');
+
+        if (keyId && serviceName) {
+            validateApiKey(keyId, serviceName);
+        }
+    }
+});
+</script>
+{% endblock %}

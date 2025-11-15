@@ -1,0 +1,86 @@
+{% extends 'layout.html' %}
+{% block title %}Edit User: {{ user.username }}{% endblock %}
+
+{% block content_header %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-person-gear text-primary me-2"></i>Edit Pengguna: <span class="fw-bold">{{ user.username }}</span></h1>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left-circle"></i> Kembali ke Dashboard Admin
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h4 class="mb-0">Pengaturan Akun</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('admin.edit_user', user_id=user.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-medium">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}" readonly disabled>
+                            <div class="form-text">Username tidak dapat diubah setelah pembuatan.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="concurrency_limit" class="form-label fw-medium">Batas Proses Bersamaan</label>
+                            <input type="number" class="form-control" id="concurrency_limit" name="concurrency_limit" 
+                                   value="{{ user.concurrency_limit }}" min="1" required>
+                            <div class="form-text">Jumlah maksimal video yang bisa diproses pengguna ini secara bersamaan.</div>
+                        </div>
+                        
+                        <hr class="my-4">
+
+                        <h5 class="mb-3 fw-medium">Hak Akses & Status</h5>
+                        <div class="form-check form-switch fs-5 mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="is_admin" name="is_admin" 
+                                   {% if user.is_admin %}checked{% endif %} 
+                                   {% if user.id == current_user.id and not other_active_admins_exist %}
+                                       disabled title="Tidak bisa mencabut status admin diri sendiri jika Anda adalah admin aktif terakhir."
+                                   {% endif %}>
+                            <label class="form-check-label" for="is_admin">Jadikan sebagai Admin</label>
+                            {% if user.id == current_user.id and not other_active_admins_exist %}
+                            <div class="form-text text-danger small mt-1"><i class="bi bi-exclamation-triangle-fill"></i> Anda tidak bisa mencabut status admin dari diri sendiri karena tidak ada admin aktif lain.</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-check form-switch fs-5 mb-4">
+                            <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" 
+                                   {% if user.is_active %}checked{% endif %}
+                                   {% if user.id == current_user.id and user.is_admin and not other_active_admins_exist %}
+                                       disabled title="Tidak bisa menonaktifkan akun sendiri jika Anda adalah admin aktif terakhir."
+                                   {% endif %}>
+                            <label class="form-check-label" for="is_active">Akun Aktif</label>
+                            {% if user.id == current_user.id and user.is_admin and not other_active_admins_exist %}
+                            <div class="form-text text-danger small mt-1"><i class="bi bi-exclamation-triangle-fill"></i> Anda tidak bisa menonaktifkan akun sendiri karena Anda adalah admin aktif terakhir.</div>
+                            {% endif %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3 fw-medium">Ubah Password (Opsional)</h5>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password Baru</label>
+                            <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" aria-describedby="passwordHelp" minlength="6">
+                            <div id="passwordHelp" class="form-text">Biarkan kosong jika tidak ingin mengubah password. Minimal 6 karakter.</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-5">
+                            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Batal</a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-save me-2"></i> Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

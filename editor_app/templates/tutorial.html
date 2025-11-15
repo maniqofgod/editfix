@@ -1,0 +1,174 @@
+{% extends 'layout.html' %}
+
+{% block title %}Tutorial Aplikasi AI Video Editor{% endblock %}
+
+{% block head_styles %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+    .tutorial-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .tutorial-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 1rem;
+    }
+    .tutorial-header h1 {
+        color: var(--bs-primary);
+    }
+    .tutorial-section {
+        margin-bottom: 2.5rem;
+    }
+    .tutorial-section h2 {
+        color: var(--bs-secondary-color);
+        border-bottom: 2px solid var(--bs-primary);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .tutorial-section h3 {
+        color: #495057;
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    .img-placeholder {
+        width: 100%;
+        height: 400px;
+        background-color: #e9ecef;
+        border: 1px solid #ced4da;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+        font-style: italic;
+        border-radius: 4px;
+        margin: 1rem 0;
+    }
+    ul {
+        padding-left: 1.5rem;
+    }
+    li {
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tutorial-container">
+    <div class="tutorial-header">
+        <h1>Selamat Datang di Tutorial AI Video Editor</h1>
+        <p class="lead">Panduan lengkap untuk menggunakan semua fitur canggih aplikasi ini.</p>
+    </div>
+
+    <!-- Section 1: Tampilan Utama & Unggah Video -->
+    <section id="unggah-video" class="tutorial-section">
+        <h2>1. Tampilan Utama & Unggah Video</h2>
+        <p>Saat pertama kali membuka editor, Anda akan melihat dua panel utama: panel kiri untuk manajemen video sumber dan panel kanan untuk semua pengaturan.</p>
+        <div class="img-placeholder">[Gambar: Tampilan utama editor]</div>
+        <h3>Langkah-langkah Mengunggah Video:</h3>
+        <ol>
+            <li>Klik tombol hijau <strong>"Unggah Video Baru"</strong> di panel kiri.</li>
+            <li>Pilih satu atau beberapa file video dari komputer Anda.</li>
+            <li>Video yang diunggah akan muncul di daftar "Video Sumber Saya". Setiap item video memiliki tombol untuk memilih, mempratinjau, atau menghapusnya.</li>
+        </ol>
+    </section>
+
+    <!-- Section 2: Tab Output & AI -->
+    <section id="tab-output-ai" class="tutorial-section">
+        <h2>2. Tab "Output & AI"</h2>
+        <p>Tab ini mengontrol bagaimana video akhir akan dihasilkan.</p>
+        <div class="img-placeholder">[Gambar: Tampilan tab Output & AI]</div>
+        <h3>Mode Output:</h3>
+        <ul>
+            <li><strong>Video Penuh:</strong> Opsi default, memproses setiap video yang dipilih sebagai satu video utuh.</li>
+            <li><strong>Highlight Otomatis:</strong> AI akan menganalisis video dan secara otomatis membuat klip-klip pendek dari bagian yang paling menarik.</li>
+            <li><strong>Potong per Durasi:</strong> Memotong video menjadi beberapa klip dengan durasi yang sama (misalnya, setiap 60 detik).</li>
+            <li><strong>Gabungkan Video:</strong> Menggabungkan beberapa video yang dipilih menjadi satu video panjang.</li>
+        </ul>
+    </section>
+
+    <!-- Section 3: Tab Audio -->
+    <section id="tab-audio" class="tutorial-section">
+        <h2>3. Tab "Audio"</h2>
+        <p>Di sini Anda dapat memanipulasi audio dari video Anda.</p>
+        <div class="img-placeholder">[Gambar: Tampilan tab Audio]</div>
+        <h3>Mode Audio:</h3>
+        <ul>
+            <li><strong>Gunakan Audio Asli:</strong> Mempertahankan audio asli dari video. Anda dapat menyesuaikan volumenya.</li>
+            <li><strong>Hapus Semua Audio:</strong> Menghasilkan video tanpa suara.</li>
+            <li><strong>Ganti/Campur dengan BGM:</strong> Mengganti audio asli atau mencampurnya dengan musik latar (BGM).</li>
+        </ul>
+        <h3>Sumber BGM:</h3>
+        <ul>
+            <li><strong>Pustaka:</strong> Pilih dari koleksi musik yang sudah ada.</li>
+            <li><strong>Lokal:</strong> Unggah file audio dari komputer Anda.</li>
+            <li><strong>Cari SoundCloud:</strong> Cari dan gunakan musik langsung dari SoundCloud.</li>
+        </ul>
+    </section>
+
+    <!-- Section 4: Tab TTS (Text-to-Speech) -->
+    <section id="tab-tts" class="tutorial-section">
+        <h2>4. Tab "TTS" (Text-to-Speech)</h2>
+        <p>Fitur ini memungkinkan Anda membuat suara dari teks dan menambahkannya ke pustaka audio Anda.</p>
+        <div class="img-placeholder">[Gambar: Tampilan tab TTS]</div>
+        <h3>Cara Menggunakan:</h3>
+        <ol>
+            <li>Pilih bahasa dan jenis suara yang diinginkan.</li>
+            <li>Ketik teks yang ingin Anda ubah menjadi suara di kotak teks. Anda dapat menambahkan beberapa baris untuk membuat jeda.</li>
+            <li>Klik <strong>"Buat & Tambah ke Pustaka Audio"</strong>.</li>
+            <li>Audio yang baru dibuat akan tersedia di tab "Audio" di bawah sumber "Pustaka".</li>
+        </ol>
+    </section>
+
+    <!-- Section 5: Tab Visual & Teks -->
+    <section id="tab-visual" class="tutorial-section">
+        <h2>5. Tab "Visual & Teks"</h2>
+        <p>Tab ini adalah pusat untuk semua penyesuaian visual, termasuk layout, watermark, dan subtitle otomatis.</p>
+        <div class="img-placeholder">[Gambar: Tampilan tab Visual & Teks]</div>
+        <h3>Layout Video:</h3>
+        <p>Ubah format video Anda menjadi vertikal (9:16) atau kotak (1:1) dengan latar belakang blur yang sinematik.</p>
+        <h3>Watermark:</h3>
+        <p>Tambahkan watermark berupa teks atau gambar. Anda dapat mengatur posisi, ukuran, opasitas, dan bahkan efek seperti teks berjalan.</p>
+        <h3>Autocaption (Subtitle Otomatis):</h3>
+        <ul>
+            <li><strong>Aktifkan Subtitle:</strong> Cukup centang kotak untuk secara otomatis membuat subtitle dari audio video.</li>
+            <li><strong>Kustomisasi Tampilan:</strong> Atur font, ukuran, warna, posisi, dan gaya subtitle.</li>
+            <li><strong>Efek Teks:</strong> Tambahkan efek seperti garis tepi (outline) atau latar belakang (highlight) untuk membuat subtitle lebih mudah dibaca.</li>
+        </ul>
+    </section>
+
+    <!-- Section 6: Tab Presets -->
+    <section id="tab-presets" class="tutorial-section">
+        <h2>6. Tab "Presets"</h2>
+        <p>Simpan semua pengaturan Anda sebagai preset untuk digunakan kembali di kemudian hari.</p>
+        <div class="img-placeholder">[Gambar: Tampilan tab Presets]</div>
+        <h3>Cara Kerja:</h3>
+        <ol>
+            <li>Setelah Anda mengatur semua opsi di tab lain sesuai keinginan, buka tab "Presets".</li>
+            <li>Beri nama preset Anda dan klik <strong>"Simpan Preset Saat Ini"</strong>.</li>
+            <li>Lain kali Anda ingin menggunakan pengaturan yang sama, cukup pilih preset dari daftar dan klik <strong>"Muat Preset"</strong>.</li>
+        </ol>
+    </section>
+
+    <!-- Section 7: Memproses Video -->
+    <section id="memproses-video" class="tutorial-section">
+        <h2>7. Memproses Video Anda</h2>
+        <p>Setelah semua video sumber dipilih dan pengaturan selesai, Anda siap untuk memproses.</p>
+        <ol>
+            <li>Pastikan semua video yang ingin Anda proses telah dicentang di panel kiri.</li>
+            <li>Klik tombol merah besar <strong>"PROSES VIDEO PILIHAN"</strong>.</li>
+            <li>Status pemrosesan akan muncul di bagian bawah halaman. Anda dapat melihat progres setiap video secara real-time.</li>
+            <li>Setelah selesai, video dapat diunduh dari halaman "Riwayat".</li>
+        </ol>
+        <div class="img-placeholder">[Gambar: Tampilan status pemrosesan]</div>
+    </section>
+
+</div>
+{% endblock %}
